@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="b6f7ce9f-98ae-4709-8305-5f42e2e74cb8"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>/* Adsit typefaces — loaded from Google Fonts.
+   Display: Poppins (geometric, friendly — the rounded bold headline voice).
+   Text:    Figtree (clean humanist sans for UI + body).
+   Mono:    "JetBrains Mono" for code / keyboard hints. */
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("88635948-6a84-44db-9527-34b49e01ab0e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("6e0ba1d3-eea2-424f-b46f-04b53910224b") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("88635948-6a84-44db-9527-34b49e01ab0e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("6e0ba1d3-eea2-424f-b46f-04b53910224b") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("88635948-6a84-44db-9527-34b49e01ab0e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("6e0ba1d3-eea2-424f-b46f-04b53910224b") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("88635948-6a84-44db-9527-34b49e01ab0e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("6e0ba1d3-eea2-424f-b46f-04b53910224b") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("88635948-6a84-44db-9527-34b49e01ab0e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("6e0ba1d3-eea2-424f-b46f-04b53910224b") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("9881f5f0-4738-4ca4-a9a1-05a100dc7b2d") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("d30752ea-be65-43e0-91bb-8428e019cc62") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("447b4ca8-c5ae-4ec7-b4a0-b540c1e86eaa") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("a73a16ee-8ede-427b-8a58-67036673c4c8") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("b0221e93-2404-47e3-a889-eb1cfc3f8e9e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("e1332255-5f70-4cc3-83f0-b97a940e314d") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("9881f5f0-4738-4ca4-a9a1-05a100dc7b2d") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("d30752ea-be65-43e0-91bb-8428e019cc62") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("447b4ca8-c5ae-4ec7-b4a0-b540c1e86eaa") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("a73a16ee-8ede-427b-8a58-67036673c4c8") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("b0221e93-2404-47e3-a889-eb1cfc3f8e9e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("e1332255-5f70-4cc3-83f0-b97a940e314d") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("ad961fc6-6c24-42bc-acdd-74e5c645df8a") format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("271c5700-772e-44f2-8c30-12d2cc09347f") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("9ffb78fd-3b89-426b-ae7d-08b3ed21e966") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("bea5919e-172e-4ab8-b784-3e18ae87b344") format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("9129a921-3a83-4dd4-84f1-4d0fb1e88959") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("d0a2724f-7a6b-4835-9e6d-2115ffb97851") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("6eaf4bb1-cd78-402f-a063-c4e3a02c1ab7") format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("87f39f14-0a64-4787-8852-056e4ed23a6f") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("9dc5259f-8e1b-42d6-913d-958e280d453a") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("79e59ba2-abb2-4439-ab20-3d9ce69b9151") format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("84bedb1f-9e4d-4b0f-be07-d93a58e5b19e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("7e22e8c3-7f31-4e6b-9aff-ff5787d21c6f") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+</style>
+<style>/* ==========================================================================
+   Revolutionary. AI — Color tokens
+   Brand teal is taken from the logo mark. Interactive blue + coral record
+   state + cool grayscale neutrals are taken from the Randy product UI.
+   ========================================================================== */
+:root {
+  /* --- Neutrals (cool blue-gray, Apple-like) --- */
+  --white:    #ffffff;
+  --gray-25:  #fbfcfe;
+  --gray-50:  #f4f6fb;   /* app canvas */
+  --gray-100: #eef1f8;
+  --gray-150: #e6eaf3;
+  --gray-200: #dce1ec;   /* hairlines */
+  --gray-300: #c4cbdb;
+  --gray-400: #9aa3b7;
+  --gray-500: #737d92;   /* placeholder / tertiary */
+  --gray-600: #545d70;   /* secondary text */
+  --gray-700: #3b4457;
+  --gray-800: #262d3c;
+  --gray-900: #171d2b;   /* ink */
+  --black:    #0d111b;
+
+  /* --- Interactive blue (product accent) --- */
+  --blue-50:  #eef3ff;
+  --blue-100: #d9e5ff;
+  --blue-300: #85a9ff;
+  --blue-500: #2f6bff;
+  --blue-600: #1f57e6;
+  --blue-700: #1745bf;
+
+  /* --- Brand teal (logo) --- */
+  --teal-50:  #e2f5f1;
+  --teal-100: #bfe9e1;
+  --teal-300: #5ec6ba;
+  --teal-500: #0a8f82;   /* the logo teal */
+  --teal-600: #077a6e;
+  --teal-700: #055c53;
+
+  /* --- Green (success / positive) --- */
+  --green-50:  #e4f6ef;
+  --green-500: #12a58c;
+  --green-600: #0b8874;
+
+  /* --- Red / coral (record, live, destructive) --- */
+  --red-50:   #ffeef0;
+  --red-100:  #ffd7db;
+  --red-500:  #ef4e5b;
+  --red-600:  #d93b48;
+
+  /* --- Amber (warning) --- */
+  --amber-50:  #fff5e1;
+  --amber-500: #f5a623;
+  --amber-600: #d98a10;
+
+  /* ======================================================================
+     Semantic aliases — reference these in components.
+     ====================================================================== */
+
+  /* Text */
+  --text-strong:    #131824;
+  --text-primary:   var(--gray-900);
+  --text-secondary: var(--gray-600);
+  --text-tertiary:  var(--gray-500);
+  --text-on-accent: var(--white);
+  --text-accent:    var(--blue-600);
+  --text-brand:     var(--teal-600);
+
+  /* Surfaces */
+  --surface-page:        var(--gray-50);
+  --surface-card:        var(--white);
+  --surface-sunken:      var(--gray-100);
+  --surface-hover:       var(--gray-100);
+  --surface-active:      var(--gray-150);
+  --surface-accent-soft: var(--blue-50);
+  --surface-brand-soft:  var(--teal-50);
+
+  /* Borders (colors) */
+  --border-subtle:  var(--gray-150);
+  --border-default: var(--gray-200);
+  --border-strong:  var(--gray-300);
+  --border-accent:  var(--blue-500);
+
+  /* Accent (interactive) */
+  --accent:        var(--blue-500);
+  --accent-hover:  var(--blue-600);
+  --accent-press:  var(--blue-700);
+  --accent-soft:   var(--blue-50);
+
+  /* Brand (identity moments) */
+  --brand:        var(--teal-500);
+  --brand-hover:  var(--teal-600);
+  --brand-soft:   var(--teal-50);
+
+  /* Status */
+  --success:      var(--green-500);
+  --success-soft: var(--green-50);
+  --danger:       var(--red-500);
+  --danger-soft:  var(--red-50);
+  --warning:      var(--amber-500);
+  --warning-soft: var(--amber-50);
+  --record:       var(--red-500);
+  --record-soft:  var(--red-50);
+
+  /* Focus / glow rings (box-shadow values) */
+  --focus-ring:  0 0 0 3px rgba(47, 107, 255, 0.30);   /* @kind shadow */
+  --ring-accent: 0 0 0 4px rgba(47, 107, 255, 0.22);   /* @kind shadow */
+  --ring-brand:  0 0 0 4px rgba(10, 143, 130, 0.22);   /* @kind shadow */
+  --ring-danger: 0 0 0 4px rgba(239, 78, 91, 0.22);    /* @kind shadow */
+}
+</style>
+<style>/* ==========================================================================
+   Revolutionary. AI — Typography tokens
+   Display: Poppins  (rounded geometric — friendly, confident headlines)
+   Sans:    Figtree  (humanist sans — UI + body)
+   Mono:    JetBrains Mono
+   ========================================================================== */
+:root {
+  --font-display: 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif;   /* @kind font */
+  --font-sans:    'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;  /* @kind font */
+  --font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;       /* @kind font */
+
+  /* Type scale (px) — compact-friendly for extension UIs */
+  --text-2xs: 11px;
+  --text-xs:  12px;
+  --text-sm:  13px;
+  --text-base:15px;   /* default UI text */
+  --text-md:  17px;
+  --text-lg:  20px;
+  --text-xl:  24px;
+  --text-2xl: 30px;
+  --text-3xl: 40px;   /* hero headline */
+  --text-4xl: 52px;
+
+  /* Weights */
+  --weight-regular:  400;   /* @kind font */
+  --weight-medium:   500;   /* @kind font */
+  --weight-semibold: 600;   /* @kind font */
+  --weight-bold:     700;   /* @kind font */
+  --weight-extrabold: 800;  /* @kind font */
+
+  /* Line heights */
+  --leading-tight:   1.1;   /* @kind font */
+  --leading-snug:    1.28;  /* @kind font */
+  --leading-normal:  1.5;   /* @kind font */
+  --leading-relaxed: 1.6;   /* @kind font */
+
+  /* Letter spacing */
+  --tracking-tight: -0.02em; /* @kind font */
+  --tracking-snug:  -0.01em; /* @kind font */
+  --tracking-caps:   0.08em; /* @kind font */
+}
+</style>
+<style>/* ==========================================================================
+   Revolutionary. AI — Spacing, radius & layout tokens (4px base grid)
+   ========================================================================== */
+:root {
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-7:   32px;
+  --space-8:   40px;
+  --space-9:   48px;
+  --space-10:  64px;
+  --space-12:  80px;
+
+  --pad-card:  20px;   /* default card / row padding */
+
+  /* Border widths */
+  --border-hairline: 1px;
+  --border-thick:    2px;
+
+  /* Radii */
+  --radius-xs:   6px;
+  --radius-sm:   8px;
+  --radius-md:   12px;   /* inputs, buttons, small cards */
+  --radius-lg:   16px;   /* cards, rows */
+  --radius-xl:   20px;   /* popup shell, modals */
+  --radius-2xl:  28px;
+  --radius-pill: 999px;  /* toggles, chips, composer, mic */
+
+  /* Product widths */
+  --popup-width: 360px;   /* Chrome / Edge extension popup */
+  --content-max: 1120px;  /* dashboard / marketing content */
+
+  /* Control heights */
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+}
+</style>
+<style>/* ==========================================================================
+   Revolutionary. AI — Shadow, blur & motion tokens
+   Soft, cool, low-contrast shadows (Apple / Slack feel). Quick, gentle motion.
+   ========================================================================== */
+:root {
+  /* Shadows — cool blue-gray, soft, never harsh */
+  --shadow-xs:    0 1px 2px rgba(23, 29, 43, 0.06);
+  --shadow-sm:    0 2px 6px rgba(23, 29, 43, 0.07);
+  --shadow-md:    0 6px 18px rgba(23, 29, 43, 0.09);
+  --shadow-lg:    0 16px 40px rgba(23, 29, 43, 0.14);
+  --shadow-xl:    0 28px 70px rgba(23, 29, 43, 0.20);
+  --shadow-popup: 0 24px 64px rgba(23, 29, 43, 0.24);   /* floating extension popup */
+
+  /* Frosted-glass overlay (used sparingly on floating bars) */
+  --blur-panel: saturate(180%) blur(20px);   /* @kind other */
+
+  /* Motion — quick, gentle ease, no aggressive bounce */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);   /* @kind other */
+  --ease-out:      cubic-bezier(0.16, 1, 0.30, 1);   /* @kind other */
+  --ease-spring:   cubic-bezier(0.34, 1.4, 0.64, 1); /* @kind other */
+  --duration-fast: 120ms;   /* @kind other */
+  --duration-base: 200ms;   /* @kind other */
+  --duration-slow: 320ms;   /* @kind other */
+}
+</style>
+<style>/* ==========================================================================
+   Revolutionary. AI — Mobile (iPhone) app-shell tokens
+   For HTML solutions opened on iPhone through Safari / Chrome / Edge (or a
+   home-screen bookmark) that must look and behave like a native iOS app.
+   Safe-area values resolve via env() on device and fall back to sensible
+   defaults inside desktop previews / iframes.
+   ========================================================================== */
+:root {
+  /* Safe areas (notch / Dynamic Island / home indicator) */
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
+
+  /* App chrome heights (content area, safe areas added on top) */
+  --navbar-height:  52px;   /* compact top bar */
+  --tabbar-height:  56px;   /* bottom tab bar */
+
+  /* Touch */
+  --touch-target: 44px;     /* iOS minimum hit target — never smaller */
+
+  /* Page gutter on phones */
+  --mobile-gutter: 16px;
+
+  /* Frosted app chrome (nav + tab bars over scrolling content) */
+  --mobile-bar-bg: rgba(255, 255, 255, 0.86);
+}
+</style>
+<style>/* ============================================================
+   Adsit Design System — global entry point.
+   Consumers link THIS file. It only @imports token + font files.
+   ============================================================ */
+/* Adsit typefaces — loaded from Google Fonts.
+   Display: Poppins (geometric, friendly — the rounded bold headline voice).
+   Text:    Figtree (clean humanist sans for UI + body).
+   Mono:    "JetBrains Mono" for code / keyboard hints. */
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("88635948-6a84-44db-9527-34b49e01ab0e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("6e0ba1d3-eea2-424f-b46f-04b53910224b") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("88635948-6a84-44db-9527-34b49e01ab0e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("6e0ba1d3-eea2-424f-b46f-04b53910224b") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("88635948-6a84-44db-9527-34b49e01ab0e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("6e0ba1d3-eea2-424f-b46f-04b53910224b") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("88635948-6a84-44db-9527-34b49e01ab0e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("6e0ba1d3-eea2-424f-b46f-04b53910224b") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("88635948-6a84-44db-9527-34b49e01ab0e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("6e0ba1d3-eea2-424f-b46f-04b53910224b") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("9881f5f0-4738-4ca4-a9a1-05a100dc7b2d") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("d30752ea-be65-43e0-91bb-8428e019cc62") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("447b4ca8-c5ae-4ec7-b4a0-b540c1e86eaa") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("a73a16ee-8ede-427b-8a58-67036673c4c8") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("b0221e93-2404-47e3-a889-eb1cfc3f8e9e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("e1332255-5f70-4cc3-83f0-b97a940e314d") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("9881f5f0-4738-4ca4-a9a1-05a100dc7b2d") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("d30752ea-be65-43e0-91bb-8428e019cc62") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("447b4ca8-c5ae-4ec7-b4a0-b540c1e86eaa") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("a73a16ee-8ede-427b-8a58-67036673c4c8") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("b0221e93-2404-47e3-a889-eb1cfc3f8e9e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("e1332255-5f70-4cc3-83f0-b97a940e314d") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("ad961fc6-6c24-42bc-acdd-74e5c645df8a") format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("271c5700-772e-44f2-8c30-12d2cc09347f") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("9ffb78fd-3b89-426b-ae7d-08b3ed21e966") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("bea5919e-172e-4ab8-b784-3e18ae87b344") format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("9129a921-3a83-4dd4-84f1-4d0fb1e88959") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("d0a2724f-7a6b-4835-9e6d-2115ffb97851") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("6eaf4bb1-cd78-402f-a063-c4e3a02c1ab7") format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("87f39f14-0a64-4787-8852-056e4ed23a6f") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("9dc5259f-8e1b-42d6-913d-958e280d453a") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("79e59ba2-abb2-4439-ab20-3d9ce69b9151") format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("84bedb1f-9e4d-4b0f-be07-d93a58e5b19e") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("7e22e8c3-7f31-4e6b-9aff-ff5787d21c6f") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+/* ==========================================================================
+   Revolutionary. AI — Color tokens
+   Brand teal is taken from the logo mark. Interactive blue + coral record
+   state + cool grayscale neutrals are taken from the Randy product UI.
+   ========================================================================== */
+:root {
+  /* --- Neutrals (cool blue-gray, Apple-like) --- */
+  --white:    #ffffff;
+  --gray-25:  #fbfcfe;
+  --gray-50:  #f4f6fb;   /* app canvas */
+  --gray-100: #eef1f8;
+  --gray-150: #e6eaf3;
+  --gray-200: #dce1ec;   /* hairlines */
+  --gray-300: #c4cbdb;
+  --gray-400: #9aa3b7;
+  --gray-500: #737d92;   /* placeholder / tertiary */
+  --gray-600: #545d70;   /* secondary text */
+  --gray-700: #3b4457;
+  --gray-800: #262d3c;
+  --gray-900: #171d2b;   /* ink */
+  --black:    #0d111b;
+
+  /* --- Interactive blue (product accent) --- */
+  --blue-50:  #eef3ff;
+  --blue-100: #d9e5ff;
+  --blue-300: #85a9ff;
+  --blue-500: #2f6bff;
+  --blue-600: #1f57e6;
+  --blue-700: #1745bf;
+
+  /* --- Brand teal (logo) --- */
+  --teal-50:  #e2f5f1;
+  --teal-100: #bfe9e1;
+  --teal-300: #5ec6ba;
+  --teal-500: #0a8f82;   /* the logo teal */
+  --teal-600: #077a6e;
+  --teal-700: #055c53;
+
+  /* --- Green (success / positive) --- */
+  --green-50:  #e4f6ef;
+  --green-500: #12a58c;
+  --green-600: #0b8874;
+
+  /* --- Red / coral (record, live, destructive) --- */
+  --red-50:   #ffeef0;
+  --red-100:  #ffd7db;
+  --red-500:  #ef4e5b;
+  --red-600:  #d93b48;
+
+  /* --- Amber (warning) --- */
+  --amber-50:  #fff5e1;
+  --amber-500: #f5a623;
+  --amber-600: #d98a10;
+
+  /* ======================================================================
+     Semantic aliases — reference these in components.
+     ====================================================================== */
+
+  /* Text */
+  --text-strong:    #131824;
+  --text-primary:   var(--gray-900);
+  --text-secondary: var(--gray-600);
+  --text-tertiary:  var(--gray-500);
+  --text-on-accent: var(--white);
+  --text-accent:    var(--blue-600);
+  --text-brand:     var(--teal-600);
+
+  /* Surfaces */
+  --surface-page:        var(--gray-50);
+  --surface-card:        var(--white);
+  --surface-sunken:      var(--gray-100);
+  --surface-hover:       var(--gray-100);
+  --surface-active:      var(--gray-150);
+  --surface-accent-soft: var(--blue-50);
+  --surface-brand-soft:  var(--teal-50);
+
+  /* Borders (colors) */
+  --border-subtle:  var(--gray-150);
+  --border-default: var(--gray-200);
+  --border-strong:  var(--gray-300);
+  --border-accent:  var(--blue-500);
+
+  /* Accent (interactive) */
+  --accent:        var(--blue-500);
+  --accent-hover:  var(--blue-600);
+  --accent-press:  var(--blue-700);
+  --accent-soft:   var(--blue-50);
+
+  /* Brand (identity moments) */
+  --brand:        var(--teal-500);
+  --brand-hover:  var(--teal-600);
+  --brand-soft:   var(--teal-50);
+
+  /* Status */
+  --success:      var(--green-500);
+  --success-soft: var(--green-50);
+  --danger:       var(--red-500);
+  --danger-soft:  var(--red-50);
+  --warning:      var(--amber-500);
+  --warning-soft: var(--amber-50);
+  --record:       var(--red-500);
+  --record-soft:  var(--red-50);
+
+  /* Focus / glow rings (box-shadow values) */
+  --focus-ring:  0 0 0 3px rgba(47, 107, 255, 0.30);   /* @kind shadow */
+  --ring-accent: 0 0 0 4px rgba(47, 107, 255, 0.22);   /* @kind shadow */
+  --ring-brand:  0 0 0 4px rgba(10, 143, 130, 0.22);   /* @kind shadow */
+  --ring-danger: 0 0 0 4px rgba(239, 78, 91, 0.22);    /* @kind shadow */
+}
+
+/* ==========================================================================
+   Revolutionary. AI — Typography tokens
+   Display: Poppins  (rounded geometric — friendly, confident headlines)
+   Sans:    Figtree  (humanist sans — UI + body)
+   Mono:    JetBrains Mono
+   ========================================================================== */
+:root {
+  --font-display: 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif;   /* @kind font */
+  --font-sans:    'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;  /* @kind font */
+  --font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;       /* @kind font */
+
+  /* Type scale (px) — compact-friendly for extension UIs */
+  --text-2xs: 11px;
+  --text-xs:  12px;
+  --text-sm:  13px;
+  --text-base:15px;   /* default UI text */
+  --text-md:  17px;
+  --text-lg:  20px;
+  --text-xl:  24px;
+  --text-2xl: 30px;
+  --text-3xl: 40px;   /* hero headline */
+  --text-4xl: 52px;
+
+  /* Weights */
+  --weight-regular:  400;   /* @kind font */
+  --weight-medium:   500;   /* @kind font */
+  --weight-semibold: 600;   /* @kind font */
+  --weight-bold:     700;   /* @kind font */
+  --weight-extrabold: 800;  /* @kind font */
+
+  /* Line heights */
+  --leading-tight:   1.1;   /* @kind font */
+  --leading-snug:    1.28;  /* @kind font */
+  --leading-normal:  1.5;   /* @kind font */
+  --leading-relaxed: 1.6;   /* @kind font */
+
+  /* Letter spacing */
+  --tracking-tight: -0.02em; /* @kind font */
+  --tracking-snug:  -0.01em; /* @kind font */
+  --tracking-caps:   0.08em; /* @kind font */
+}
+
+/* ==========================================================================
+   Revolutionary. AI — Spacing, radius & layout tokens (4px base grid)
+   ========================================================================== */
+:root {
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-7:   32px;
+  --space-8:   40px;
+  --space-9:   48px;
+  --space-10:  64px;
+  --space-12:  80px;
+
+  --pad-card:  20px;   /* default card / row padding */
+
+  /* Border widths */
+  --border-hairline: 1px;
+  --border-thick:    2px;
+
+  /* Radii */
+  --radius-xs:   6px;
+  --radius-sm:   8px;
+  --radius-md:   12px;   /* inputs, buttons, small cards */
+  --radius-lg:   16px;   /* cards, rows */
+  --radius-xl:   20px;   /* popup shell, modals */
+  --radius-2xl:  28px;
+  --radius-pill: 999px;  /* toggles, chips, composer, mic */
+
+  /* Product widths */
+  --popup-width: 360px;   /* Chrome / Edge extension popup */
+  --content-max: 1120px;  /* dashboard / marketing content */
+
+  /* Control heights */
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+}
+
+/* ==========================================================================
+   Revolutionary. AI — Shadow, blur & motion tokens
+   Soft, cool, low-contrast shadows (Apple / Slack feel). Quick, gentle motion.
+   ========================================================================== */
+:root {
+  /* Shadows — cool blue-gray, soft, never harsh */
+  --shadow-xs:    0 1px 2px rgba(23, 29, 43, 0.06);
+  --shadow-sm:    0 2px 6px rgba(23, 29, 43, 0.07);
+  --shadow-md:    0 6px 18px rgba(23, 29, 43, 0.09);
+  --shadow-lg:    0 16px 40px rgba(23, 29, 43, 0.14);
+  --shadow-xl:    0 28px 70px rgba(23, 29, 43, 0.20);
+  --shadow-popup: 0 24px 64px rgba(23, 29, 43, 0.24);   /* floating extension popup */
+
+  /* Frosted-glass overlay (used sparingly on floating bars) */
+  --blur-panel: saturate(180%) blur(20px);   /* @kind other */
+
+  /* Motion — quick, gentle ease, no aggressive bounce */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);   /* @kind other */
+  --ease-out:      cubic-bezier(0.16, 1, 0.30, 1);   /* @kind other */
+  --ease-spring:   cubic-bezier(0.34, 1.4, 0.64, 1); /* @kind other */
+  --duration-fast: 120ms;   /* @kind other */
+  --duration-base: 200ms;   /* @kind other */
+  --duration-slow: 320ms;   /* @kind other */
+}
+
+/* ==========================================================================
+   Revolutionary. AI — Mobile (iPhone) app-shell tokens
+   For HTML solutions opened on iPhone through Safari / Chrome / Edge (or a
+   home-screen bookmark) that must look and behave like a native iOS app.
+   Safe-area values resolve via env() on device and fall back to sensible
+   defaults inside desktop previews / iframes.
+   ========================================================================== */
+:root {
+  /* Safe areas (notch / Dynamic Island / home indicator) */
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
+
+  /* App chrome heights (content area, safe areas added on top) */
+  --navbar-height:  52px;   /* compact top bar */
+  --tabbar-height:  56px;   /* bottom tab bar */
+
+  /* Touch */
+  --touch-target: 44px;     /* iOS minimum hit target — never smaller */
+
+  /* Page gutter on phones */
+  --mobile-gutter: 16px;
+
+  /* Frosted app chrome (nav + tab bars over scrolling content) */
+  --mobile-bar-bg: rgba(255, 255, 255, 0.86);
+}
+
+</style>
+<script src="94980a84-b8a3-4708-88dc-1fb9336b1436"></script>
+<style>
+body{margin:0;background:var(--gray-100,#eef1f8);font-family:'Figtree',system-ui,sans-serif;color:#171d2b;-webkit-tap-highlight-color:transparent}
+a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-700,#1745bf)}
+@keyframes cbFloat{0%{opacity:0;transform:translate(-50%,12px) scale(.7)}18%{opacity:1;transform:translate(-50%,0) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(.96)}}
+@keyframes cbZone{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</helmet>
+<div style="height:100dvh;max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--surface-page);position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--border-subtle)">
+
+<header style="flex:none;display:flex;align-items:center;gap:10px;padding:calc(var(--safe-top,0px) + 10px) 16px 10px;background:var(--mobile-bar-bg,rgba(255,255,255,.86));backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--border-subtle);z-index:5">
+  <x-import component-from-global-scope="AdsitDesignSystem_ab046a.Avatar" label="{{kidInitial}}" tone="brand" size="sm" hint-size="32px,32px"></x-import>
+  <div style="flex:1;min-width:0;font:700 16px 'Poppins',sans-serif;letter-spacing:-0.02em">Chore board</div>
+  <button sc-camel-on-click="{{goApprovals}}" style="display:flex;align-items:center;gap:6px;border:none;cursor:pointer;background:var(--surface-accent-soft);color:var(--text-accent);border-radius:999px;padding:7px 12px;font:700 13px 'Poppins',sans-serif" style-active="transform:scale(.95)">
+    <svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"></path></svg>
+    <span>{{timeShort}}</span>
+  </button>
+</header>
+
+<main style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px calc(var(--tabbar-height,56px) + var(--safe-bottom,0px) + 130px)">
+
+<sc-if value="{{tabToday}}" hint-placeholder-val="{{true}}">
+<div data-screen-label="Today">
+  <h1 style="margin:0;font:800 21px/1.15 'Poppins',sans-serif;letter-spacing:-0.02em">{{dateLabel}}</h1>
+
+  <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:15px 16px;margin-top:12px">
+    <div style="font:700 10.5px 'Figtree',sans-serif;letter-spacing:.09em;color:var(--text-tertiary)">VIDEO GAME TIME TODAY</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:9px">
+      <div style="flex:none;width:44px;height:44px;border-radius:12px;background:var(--surface-accent-soft);color:var(--text-accent);display:flex;align-items:center;justify-content:center">
+        <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path></svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font:800 26px/1.1 'Poppins',sans-serif;letter-spacing:-0.02em">{{timeBig}}</div>
+        <div style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-tertiary);margin-top:2px">Starts at {{startLabel}} · earn up to {{capLabel}}</div>
+      </div>
+    </div>
+    <div style="height:8px;border-radius:999px;background:var(--gray-150);overflow:hidden;margin-top:12px"><div style="height:100%;border-radius:999px;background:var(--accent);width:{{screenPct}}%;transition:width .35s ease"></div></div>
+    <sc-if value="{{pendingOn}}" hint-placeholder-val="{{false}}">
+      <div style="font:600 12px 'Figtree',sans-serif;color:var(--amber-600);margin-top:9px">{{pendingText}}</div>
+    </sc-if>
+    <sc-if value="{{atCap}}" hint-placeholder-val="{{false}}">
+      <div style="font:600 12px 'Figtree',sans-serif;color:var(--green-600);margin-top:9px">{{capNote}}</div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px">
+    <h2 style="margin:0;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">To do</h2>
+    <span style="font:600 12px 'Figtree',sans-serif;color:var(--text-tertiary)">{{remainLabel}}</span>
+  </div>
+  <sc-if value="{{firstHint}}" hint-placeholder-val="{{false}}">
+    <p style="margin:0 2px 10px;font:500 12px 'Figtree',sans-serif;color:var(--text-tertiary)">Hold a chore by the dots and drag it into the Done zone.</p>
+  </sc-if>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <sc-for list="{{todo}}" as="c" hint-placeholder-count="5">
+      <div data-id="{{c.uid}}" sc-camel-on-pointer-down="{{cardDown}}" sc-camel-on-pointer-move="{{cardMove}}" sc-camel-on-pointer-up="{{cardUp}}" sc-camel-on-pointer-cancel="{{cardCancel}}" style="display:flex;align-items:center;gap:12px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:11px 8px 11px 12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;opacity:{{c.dim}}" style-active="transform:scale(.985)">
+        <div style="flex:none;width:44px;height:44px;border-radius:12px;background:var(--surface-accent-soft);color:var(--text-accent);display:flex;align-items:center;justify-content:center">
+          <svg width="21" height="21" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.iconD}}"></path></svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span style="font:700 15px 'Figtree',sans-serif">{{c.name}}</span>
+            <sc-if value="{{c.hasMastery}}" hint-placeholder-val="{{false}}">
+              <span style="font:600 10.5px 'Figtree',sans-serif;color:var(--text-brand);background:var(--surface-brand-soft);padding:2px 7px;border-radius:999px">mastery {{c.masteryLbl}}</span>
+            </sc-if>
+          </div>
+          <div style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-tertiary);margin-top:2px;text-wrap:pretty">{{c.sub}}</div>
+        </div>
+        <div style="flex:none;font:700 12px 'Poppins',sans-serif;color:var(--text-accent);background:var(--surface-accent-soft);border-radius:999px;padding:5px 9px;white-space:nowrap">{{c.valLbl}}</div>
+        <div data-grip="1" style="flex:none;width:40px;align-self:stretch;display:flex;align-items:center;justify-content:center;touch-action:none;color:var(--gray-300);cursor:grab">
+          <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01"></path></svg>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{todoEmpty}}" hint-placeholder-val="{{false}}">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:26px 16px;text-align:center">
+      <div style="width:48px;height:48px;border-radius:999px;background:var(--success-soft);color:var(--success);display:flex;align-items:center;justify-content:center">
+        <svg width="26" height="26" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335M9 11l3 3L22 4"></path></svg>
+      </div>
+      <b style="font:700 15px 'Figtree',sans-serif">Every chore is done</b>
+      <span style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-secondary)">Nice work — don't forget the coop tonight.</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasDone}}" hint-placeholder-val="{{false}}">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px">
+      <h2 style="margin:0;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Done today</h2>
+      <span style="font:700 12px 'Poppins',sans-serif;color:var(--success)">{{earnedLabel}}</span>
+    </div>
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
+      <sc-for list="{{doneRows}}" as="r" hint-placeholder-count="2">
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:{{r.bt}}">
+          <div style="flex:none;width:36px;height:36px;border-radius:10px;background:{{r.tileBg}};color:{{r.tileFg}};display:flex;align-items:center;justify-content:center">
+            <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font:600 14.5px 'Figtree',sans-serif">{{r.name}}</div>
+            <div style="font:500 12px 'Figtree',sans-serif;color:var(--text-tertiary)">{{r.meta}}</div>
+          </div>
+          <sc-if value="{{r.sendOn}}" hint-placeholder-val="{{false}}">
+            <button data-id="{{r.uid}}" sc-camel-on-click="{{sendReq}}" style="flex:none;display:flex;align-items:center;gap:6px;border:none;cursor:pointer;background:var(--accent);color:#fff;border-radius:999px;padding:8px 13px;font:700 12.5px 'Figtree',sans-serif" style-active="background:var(--accent-press);transform:scale(.96)">
+              <svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg>
+              <span>Send</span>
+            </button>
+          </sc-if>
+          <sc-if value="{{r.waitOn}}" hint-placeholder-val="{{false}}">
+            <x-import component-from-global-scope="AdsitDesignSystem_ab046a.Badge" tone="warning" size="sm" hint-size="auto,18px">Waiting</x-import>
+          </sc-if>
+          <sc-if value="{{r.apprOn}}" hint-placeholder-val="{{false}}">
+            <x-import component-from-global-scope="AdsitDesignSystem_ab046a.Badge" tone="success" size="sm" hint-size="auto,18px">Approved</x-import>
+          </sc-if>
+          <sc-if value="{{r.undoOn}}" hint-placeholder-val="{{false}}">
+            <button data-id="{{r.uid}}" sc-camel-on-click="{{undoDone}}" aria-label="Undo" style="flex:none;width:34px;height:34px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--surface-card);color:var(--gray-400);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)">
+              <svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+            </button>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px">
+    <h2 style="margin:0;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Tonight</h2>
+    <span style="display:flex;align-items:center;gap:5px;font:600 12px 'Figtree',sans-serif;color:var(--amber-600)">
+      <svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+      <span>{{coopStreakLabel}}</span>
+    </span>
+  </div>
+  <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:14px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="flex:none;width:44px;height:44px;border-radius:12px;background:var(--surface-brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center">
+        <svg width="21" height="21" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="font:700 15px 'Figtree',sans-serif">Lock up the chicken coop</span>
+          <x-import component-from-global-scope="AdsitDesignSystem_ab046a.Badge" tone="danger" size="sm" hint-size="auto,18px">Must do</x-import>
+        </div>
+        <div style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-tertiary);margin-top:2px">{{coopSub}}</div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <sc-if value="{{coopNotDone}}" hint-placeholder-val="{{true}}">
+        <button sc-camel-on-click="{{lockCoop}}" style="width:100%;height:46px;border:none;border-radius:12px;background:var(--brand);color:#fff;font:700 15px 'Figtree',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer" style-active="background:var(--brand-hover);transform:scale(.985)">
+          <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1z"></path></svg>
+          <span>Lock it up</span>
+        </button>
+      </sc-if>
+      <sc-if value="{{coopDone}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:12px;background:var(--success-soft);color:var(--green-600)">
+          <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335M9 11l3 3L22 4"></path></svg>
+          <span style="font:700 14px 'Figtree',sans-serif">Coop locked for tonight</span>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{tabApprovals}}" hint-placeholder-val="{{false}}">
+<div data-screen-label="Approvals">
+  <h1 style="margin:0;font:800 21px/1.15 'Poppins',sans-serif;letter-spacing:-0.02em">Approvals</h1>
+  <p style="margin:5px 0 0;font:500 13.5px 'Figtree',sans-serif;color:var(--text-secondary)">Approve a chore to add its game time to today.</p>
+
+  <sc-if value="{{apprLocked}}" hint-placeholder-val="{{true}}">
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:20px;padding:26px 20px;margin-top:16px;display:flex;flex-direction:column;align-items:center;text-align:center">
+      <div style="width:52px;height:52px;border-radius:999px;background:var(--surface-accent-soft);color:var(--text-accent);display:flex;align-items:center;justify-content:center">
+        <svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1z"></path></svg>
+      </div>
+      <b style="font:700 16px 'Figtree',sans-serif;margin-top:12px">Parents only</b>
+      <span style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-secondary);margin-top:3px">{{lockSub}}</span>
+      <input value="{{pinVal}}" sc-camel-on-change="{{pinChange}}" sc-camel-on-key-down="{{pinKey}}" type="password" sc-camel-input-mode="numeric" sc-camel-auto-complete="off" placeholder="••••" style="margin-top:16px;width:150px;height:46px;border:1px solid var(--border-default);border-radius:12px;text-align:center;font:700 18px 'Poppins',sans-serif;letter-spacing:.35em;color:var(--text-primary);background:var(--surface-card);outline:none">
+      <sc-if value="{{pinErr}}" hint-placeholder-val="{{false}}">
+        <span style="font:600 12px 'Figtree',sans-serif;color:var(--danger);margin-top:8px">Wrong password — try again.</span>
+      </sc-if>
+      <button sc-camel-on-click="{{unlock}}" style="margin-top:12px;width:150px;height:42px;border:none;border-radius:12px;background:var(--accent);color:#fff;font:700 14px 'Figtree',sans-serif;cursor:pointer" style-active="background:var(--accent-press);transform:scale(.97)">Unlock</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{apprOpen}}" hint-placeholder-val="{{false}}">
+    <div>
+      <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Waiting for approval</h2>
+      <sc-if value="{{hasPendingRows}}" hint-placeholder-val="{{false}}">
+        <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
+          <sc-for list="{{pendingRows}}" as="r" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:{{r.bt}}">
+              <div style="flex:none;width:36px;height:36px;border-radius:10px;background:var(--warning-soft);color:var(--amber-600);display:flex;align-items:center;justify-content:center">
+                <svg width="17" height="17" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"></path></svg>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="font:600 14.5px 'Figtree',sans-serif">{{r.name}}</div>
+                <div style="font:500 12px 'Figtree',sans-serif;color:var(--text-tertiary)">{{r.meta}}</div>
+              </div>
+              <button data-id="{{r.uid}}" sc-camel-on-click="{{returnReq}}" aria-label="Send back" style="flex:none;width:34px;height:34px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--surface-card);color:var(--gray-400);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)">
+                <svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+              </button>
+              <button data-id="{{r.uid}}" sc-camel-on-click="{{approveReq}}" style="flex:none;display:flex;align-items:center;gap:6px;border:none;cursor:pointer;background:var(--accent);color:#fff;border-radius:999px;padding:8px 13px;font:700 12.5px 'Figtree',sans-serif" style-active="background:var(--accent-press);transform:scale(.96)">
+                <svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                <span>Approve</span>
+              </button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{noPendingRows}}" hint-placeholder-val="{{false}}">
+        <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:18px;font:500 13px 'Figtree',sans-serif;color:var(--text-tertiary);text-align:center">Nothing waiting — chores show up here after Send.</div>
+      </sc-if>
+
+      <sc-if value="{{hasApproved}}" hint-placeholder-val="{{false}}">
+        <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Approved today</h2>
+        <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
+          <sc-for list="{{approvedRows}}" as="r" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:{{r.bt}}">
+              <div style="flex:none;width:34px;height:34px;border-radius:10px;background:var(--success-soft);color:var(--success);display:flex;align-items:center;justify-content:center">
+                <svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="font:600 14px 'Figtree',sans-serif">{{r.name}}</div>
+                <div style="font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary)">{{r.meta}}</div>
+              </div>
+              <span style="flex:none;font:700 13px 'Poppins',sans-serif;color:var(--green-600)">{{r.val}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{tabSettings}}" hint-placeholder-val="{{false}}">
+<div data-screen-label="Settings">
+  <h1 style="margin:0;font:800 21px/1.15 'Poppins',sans-serif;letter-spacing:-0.02em">Settings</h1>
+  <p style="margin:5px 0 0;font:500 13.5px 'Figtree',sans-serif;color:var(--text-secondary)">Parent zone — time, values and the password.</p>
+
+  <sc-if value="{{setLocked}}" hint-placeholder-val="{{true}}">
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:20px;padding:26px 20px;margin-top:16px;display:flex;flex-direction:column;align-items:center;text-align:center">
+      <div style="width:52px;height:52px;border-radius:999px;background:var(--surface-accent-soft);color:var(--text-accent);display:flex;align-items:center;justify-content:center">
+        <svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1z"></path></svg>
+      </div>
+      <b style="font:700 16px 'Figtree',sans-serif;margin-top:12px">Parents only</b>
+      <span style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-secondary);margin-top:3px">Enter the password to change settings.</span>
+      <input value="{{pinVal}}" sc-camel-on-change="{{pinChange}}" sc-camel-on-key-down="{{pinKey}}" type="password" sc-camel-input-mode="numeric" sc-camel-auto-complete="off" placeholder="••••" style="margin-top:16px;width:150px;height:46px;border:1px solid var(--border-default);border-radius:12px;text-align:center;font:700 18px 'Poppins',sans-serif;letter-spacing:.35em;color:var(--text-primary);background:var(--surface-card);outline:none">
+      <sc-if value="{{pinErr}}" hint-placeholder-val="{{false}}">
+        <span style="font:600 12px 'Figtree',sans-serif;color:var(--danger);margin-top:8px">Wrong password — try again.</span>
+      </sc-if>
+      <button sc-camel-on-click="{{unlock}}" style="margin-top:12px;width:150px;height:42px;border:none;border-radius:12px;background:var(--accent);color:#fff;font:700 14px 'Figtree',sans-serif;cursor:pointer" style-active="background:var(--accent-press);transform:scale(.97)">Unlock</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{setOpen}}" hint-placeholder-val="{{false}}">
+  <div>
+    <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Kid</h2>
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+      <span style="flex:1;font:600 14.5px 'Figtree',sans-serif">Name</span>
+      <input value="{{kidNameVal}}" sc-camel-on-change="{{nameChange}}" placeholder="{{kidNamePh}}" style="width:150px;height:40px;border:1px solid var(--border-default);border-radius:12px;padding:0 12px;font:600 14px 'Figtree',sans-serif;color:var(--text-primary);background:var(--surface-card);outline:none">
+    </div>
+
+    <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Parent password</h2>
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:12px 14px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="flex:1;font:600 14.5px 'Figtree',sans-serif">Password</span>
+        <input value="{{pinSetVal}}" sc-camel-on-change="{{pinSetChange}}" sc-camel-input-mode="numeric" sc-camel-auto-complete="off" style="width:110px;height:40px;border:1px solid var(--border-default);border-radius:12px;text-align:center;font:700 15px 'Poppins',sans-serif;letter-spacing:.2em;color:var(--text-primary);background:var(--surface-card);outline:none">
+      </div>
+      <p style="margin:8px 0 0;font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary)">Unlocks Approvals and Settings. Default is 1717.</p>
+    </div>
+
+    <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Video game time</h2>
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px">
+        <span style="flex:1;font:600 14.5px 'Figtree',sans-serif">Free time every day</span>
+        <div style="display:flex;align-items:center;border:1px solid var(--border-default);border-radius:999px;overflow:hidden">
+          <button data-k="base" data-d="-1" sc-camel-on-click="{{bumpRate}}" aria-label="Less base time" style="width:38px;height:36px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+          <div style="min-width:64px;text-align:center;font:700 13px 'Poppins',sans-serif">{{baseLabel}}</div>
+          <button data-k="base" data-d="1" sc-camel-on-click="{{bumpRate}}" aria-label="More base time" style="width:38px;height:36px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--gray-100)">
+        <span style="flex:1;font:600 14.5px 'Figtree',sans-serif">Starts at</span>
+        <div style="display:flex;align-items:center;border:1px solid var(--border-default);border-radius:999px;overflow:hidden">
+          <button data-k="start" data-d="-1" sc-camel-on-click="{{bumpRate}}" aria-label="Earlier start" style="width:38px;height:36px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+          <div style="min-width:76px;text-align:center;font:700 13px 'Poppins',sans-serif">{{startLabel}}</div>
+          <button data-k="start" data-d="1" sc-camel-on-click="{{bumpRate}}" aria-label="Later start" style="width:38px;height:36px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--gray-100)">
+        <span style="flex:1;font:600 14.5px 'Figtree',sans-serif">Daily max</span>
+        <div style="display:flex;align-items:center;border:1px solid var(--border-default);border-radius:999px;overflow:hidden">
+          <button data-k="cap" data-d="-1" sc-camel-on-click="{{bumpRate}}" aria-label="Lower max" style="width:38px;height:36px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+          <div style="min-width:64px;text-align:center;font:700 13px 'Poppins',sans-serif">{{capLabel}}</div>
+          <button data-k="cap" data-d="1" sc-camel-on-click="{{bumpRate}}" aria-label="Higher max" style="width:38px;height:36px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
+        </div>
+      </div>
+      <div style="padding:9px 14px 11px;border-top:1px solid var(--gray-100);font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary)">{{screenNote}}</div>
+    </div>
+
+    <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Chore values (minutes)</h2>
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
+      <sc-for list="{{settingsChores}}" as="c" hint-placeholder-count="7">
+        <div style="padding:11px 14px;border-top:{{c.bt}}">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="flex:1;min-width:0">
+              <div style="font:600 14.5px 'Figtree',sans-serif">{{c.name}}</div>
+              <div style="font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary)">{{c.sub}}</div>
+            </div>
+            <div style="display:flex;align-items:center;border:1px solid var(--border-default);border-radius:999px;overflow:hidden">
+              <button data-id="{{c.uid}}" data-field="pts" data-d="-1" sc-camel-on-click="{{bumpChore}}" aria-label="Fewer minutes" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+              <div style="min-width:52px;text-align:center;font:700 13px 'Poppins',sans-serif">{{c.valLbl}}</div>
+              <button data-id="{{c.uid}}" data-field="pts" data-d="1" sc-camel-on-click="{{bumpChore}}" aria-label="More minutes" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
+            </div>
+          </div>
+          <sc-if value="{{c.hasMastery}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;align-items:center;gap:12px;margin-top:8px;padding-left:2px">
+              <span style="flex:1;font:600 12.5px 'Figtree',sans-serif;color:var(--text-brand)">Mastery pays</span>
+              <div style="display:flex;align-items:center;border:1px solid var(--border-default);border-radius:999px;overflow:hidden">
+                <button data-id="{{c.uid}}" data-field="masteryPts" data-d="-1" sc-camel-on-click="{{bumpChore}}" aria-label="Fewer mastery minutes" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+                <div style="min-width:52px;text-align:center;font:700 13px 'Poppins',sans-serif">{{c.masteryLbl}}</div>
+                <button data-id="{{c.uid}}" data-field="masteryPts" data-d="1" sc-camel-on-click="{{bumpChore}}" aria-label="More mastery minutes" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      <div style="padding:9px 14px 11px;border-top:1px solid var(--gray-100);font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary)">{{choreSumNote}}</div>
+    </div>
+
+    <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Chicken coop</h2>
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:11px 14px;display:flex;align-items:center;gap:12px">
+      <div style="flex:1;min-width:0">
+        <div style="font:600 14.5px 'Figtree',sans-serif">Bonus for locking up</div>
+        <div style="font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary)">Counts right away — no approval needed.</div>
+      </div>
+      <div style="display:flex;align-items:center;border:1px solid var(--border-default);border-radius:999px;overflow:hidden">
+        <button data-k="coop" data-d="-1" sc-camel-on-click="{{bumpRate}}" aria-label="Smaller bonus" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+        <div style="min-width:52px;text-align:center;font:700 13px 'Poppins',sans-serif">{{coopBonusLbl}}</div>
+        <button data-k="coop" data-d="1" sc-camel-on-click="{{bumpRate}}" aria-label="Bigger bonus" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
+      </div>
+    </div>
+
+    <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Google Sheet</h2>
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:12px 14px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="flex:none;width:9px;height:9px;border-radius:999px;background:{{syncTint}}"></span>
+        <div style="flex:1;min-width:0">
+          <div style="font:600 14.5px 'Figtree',sans-serif">{{syncLabel}}</div>
+          <div style="font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary)">{{syncSub}}</div>
+        </div>
+        <button sc-camel-on-click="{{syncNow}}" style="flex:none;height:38px;padding:0 16px;border:1px solid var(--border-default);border-radius:999px;background:var(--surface-card);color:var(--text-primary);font:700 13px 'Figtree',sans-serif;cursor:pointer" style-active="background:var(--surface-hover);transform:scale(.97)">Sync now</button>
+      </div>
+      <input value="{{sheetUrlVal}}" sc-camel-on-change="{{sheetUrlChange}}" sc-camel-auto-complete="off" placeholder="https://script.google.com/macros/s/…/exec" style="margin-top:12px;width:100%;height:40px;border:1px solid var(--border-default);border-radius:12px;padding:0 12px;font:500 12px 'JetBrains Mono',monospace;color:var(--text-primary);background:var(--surface-card);outline:none;text-overflow:ellipsis">
+      <p style="margin:8px 0 0;font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary)">Chores, approvals and settings save to the "Chore Board Database" tab. Paste the web app URL from Apps Script › Deploy › Manage deployments.</p>
+    </div>
+
+    <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Today</h2>
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:12px 14px">
+      <button sc-camel-on-click="{{clearToday}}" style="width:100%;height:44px;border:1px solid var(--red-100);border-radius:12px;background:var(--danger-soft);color:var(--red-600);font:700 14px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.985)">Clear today's chores</button>
+      <p style="margin:8px 0 0;font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary);text-align:center">Removes today's checkmarks and requests here and in the sheet.</p>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+</main>
+
+<sc-if value="{{dragActive}}" hint-placeholder-val="{{false}}">
+  <div ref="{{zoneRef}}" style="position:absolute;left:14px;right:14px;bottom:calc(var(--tabbar-height,56px) + var(--safe-bottom,0px) + 16px);height:108px;border:2px dashed {{zoneBorder}};border-radius:22px;background:{{zoneBg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;z-index:40;animation:cbZone .22s ease-out;color:{{zoneFg}};transform:scale({{zoneScale}});transition:transform .15s ease,background .15s ease;pointer-events:none">
+    <svg width="28" height="28" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335M9 11l3 3L22 4"></path></svg>
+    <b style="font:800 16px 'Poppins',sans-serif;letter-spacing:-0.01em">Drop here — done!</b>
+    <span style="font:600 12px 'Figtree',sans-serif;opacity:.85">{{zoneSub}}</span>
+  </div>
+  <div ref="{{ghostRef}}" style="position:fixed;left:0;top:0;width:250px;z-index:70;pointer-events:none;display:flex;align-items:center;gap:10px;background:var(--surface-card);border-radius:16px;box-shadow:0 18px 40px rgba(23,29,43,.24);padding:12px;transform:translate({{dragX}}px,{{dragY}}px) rotate(2deg)">
+    <div style="flex:none;width:38px;height:38px;border-radius:11px;background:var(--surface-accent-soft);color:var(--text-accent);display:flex;align-items:center;justify-content:center">
+      <svg width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{dragIconD}}"></path></svg>
+    </div>
+    <div style="flex:1;min-width:0">
+      <div style="font:700 14px 'Figtree',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{dragName}}</div>
+      <div style="font:600 11.5px 'Figtree',sans-serif;color:var(--text-tertiary)">{{dragVal}}</div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{floaterOn}}" hint-placeholder-val="{{false}}">
+  <div style="position:absolute;left:50%;bottom:calc(var(--tabbar-height,56px) + var(--safe-bottom,0px) + 140px);z-index:80;pointer-events:none;background:var(--gray-900);color:#fff;font:700 14px 'Poppins',sans-serif;padding:9px 16px;border-radius:999px;animation:cbFloat 1.05s ease-out forwards;box-shadow:0 10px 24px rgba(23,29,43,.25);white-space:nowrap">{{floaterText}}</div>
+</sc-if>
+
+<nav style="flex:none;display:flex;align-items:stretch;background:var(--mobile-bar-bg,rgba(255,255,255,.86));backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-top:1px solid var(--border-subtle);padding:4px 8px calc(var(--safe-bottom,0px) + 4px);z-index:6">
+  <button data-tab="today" sc-camel-on-click="{{tabTap}}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{todayTint}};font:600 10.5px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
+    <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+    <span>Today</span>
+  </button>
+  <button data-tab="approvals" sc-camel-on-click="{{tabTap}}" style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{apprTint}};font:600 10.5px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
+    <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+    <span>Approvals</span>
+    <sc-if value="{{hasPending}}" hint-placeholder-val="{{false}}">
+      <span style="position:absolute;top:4px;right:calc(50% - 22px);min-width:16px;height:16px;border-radius:999px;background:var(--red-500);color:#fff;font:700 9.5px 'Figtree',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 4px">{{pendingCount}}</span>
+    </sc-if>
+  </button>
+  <button data-tab="settings" sc-camel-on-click="{{tabTap}}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{settingsTint}};font:600 10.5px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
+    <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"></path></svg>
+    <span>Settings</span>
+  </button>
+</nav>
+</div>
+
+<x-import component-from-global-scope="AdsitDesignSystem_ab046a.Modal" open="{{masteryOpen}}" sc-camel-on-close="{{closeMastery}}" size="sm" title="{{masteryTitle}}" description="Mastery pays extra — which one was it?" hint-size="1px,1px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <button data-mode="hour" sc-camel-on-click="{{chooseMode}}" style="display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;border:1.5px solid var(--border-default);background:var(--surface-card);cursor:pointer;text-align:left;width:100%" style-active="transform:scale(.98)">
+      <div style="flex:none;width:38px;height:38px;border-radius:11px;background:var(--surface-accent-soft);color:var(--text-accent);display:flex;align-items:center;justify-content:center">
+        <svg width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"></path></svg>
+      </div>
+      <div style="flex:1">
+        <div style="font:700 15px 'Figtree',sans-serif;color:var(--text-primary)">I put in 1 hour</div>
+        <div style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-tertiary)">{{mHourVal}}</div>
+      </div>
+    </button>
+    <button data-mode="mastery" sc-camel-on-click="{{chooseMode}}" style="display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;border:1.5px solid var(--teal-300);background:var(--surface-brand-soft);cursor:pointer;text-align:left;width:100%" style-active="transform:scale(.98)">
+      <div style="flex:none;width:38px;height:38px;border-radius:11px;background:var(--surface-card);color:var(--brand);display:flex;align-items:center;justify-content:center">
+        <svg width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978M18 9h1.5a1 1 0 0 0 0-5H18M4 22h16M6 9H4.5a1 1 0 0 1 0-5H6M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"></path></svg>
+      </div>
+      <div style="flex:1">
+        <div style="font:700 15px 'Figtree',sans-serif;color:var(--text-brand)">I hit mastery</div>
+        <div style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-secondary)">{{mMastVal}}</div>
+      </div>
+    </button>
+  </div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:393,&quot;height&quot;:852},&quot;kidName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Sawyer&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Family&quot;}}">
+// ── Google Sheet ────────────────────────────────────────────────────────
+// The board mirrors itself into the "Chore Board Database" tab through a
+// published Apps Script web app (see apps-script/Code.gs). localStorage stays
+// the primary store so the app keeps working with no network; every change is
+// also queued into an outbox and pushed to the sheet, and the sheet is the
+// source of truth when a device loads or refreshes.
+const SHEET_API = 'https://script.google.com/macros/s/AKfycbw4u7KpVRGBr-Brj_TxasL4Cvf55VRKdTWZGdFv-XizZWVzUFU-shJdcXbak96xEtTdeA/exec';
+const LS_STATE = 'adsit-chore-board-v2';
+const LS_OUTBOX = 'adsit-chore-board-outbox-v1';
+const LS_API = 'adsit-chore-board-api';
+const POLL_MS = 45000;   // pick up another device's approvals while visible
+const RETRY_MS = 30000;  // re-try a failed push
+const OUTBOX_MAX = 250;
+const SYNC_LABEL = { idle: 'Not synced yet', syncing: 'Syncing…', ok: 'Connected', error: 'Sync problem', off: 'Not connected' };
+const SYNC_TINT = { idle: 'var(--gray-400)', syncing: 'var(--blue-500)', ok: 'var(--success)', error: 'var(--danger)', off: 'var(--gray-400)' };
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'today', settings: this.defaults(), today: this.dstr(new Date()), doneToday: [], doneMeta: {}, coop: { lastDate: '', streak: 0 }, dragId: null, dragX: 0, dragY: 0, overZone: false, mastery: null, floater: null, unlocked: { approvals: false, settings: false }, pinVal: '', pinErr: false, sheetUrl: SHEET_API, sync: { status: 'idle', msg: 'Not synced yet' }, queued: 0 };
+    this._drag = null; this._ghost = null; this._zone = null; this._zoneRect = null;
+    this._seq = 0;
+  }
+  defaults() {
+    return { kidName: '', pin: '1717', baseMin: 120, startMin: 960, capMin: 240, coopBonus: 0, chores: [
+      { uid: 'dishes', name: 'Dishes', sub: 'Load, run, put away', icon: 'dish', pts: 20 },
+      { uid: 'poop-am', name: 'Dog poop patrol', sub: 'Morning round', icon: 'shovel', pts: 10 },
+      { uid: 'poop-pm', name: 'Dog poop patrol', sub: 'Evening round', icon: 'shovel', pts: 10 },
+      { uid: 'reading', name: 'Reading', sub: '20 quiet minutes', icon: 'book', pts: 20 },
+      { uid: 'homework', name: 'Homework', sub: 'Finished and checked', icon: 'pencil', pts: 20 },
+      { uid: 'math', name: 'Math facts', sub: '1 hour of practice — or mastery', icon: 'calc', pts: 20, masteryPts: 30 },
+      { uid: 'active', name: 'Physical activity', sub: '1 hour of moving — or mastery', icon: 'zap', pts: 20, masteryPts: 30 },
+    ] };
+  }
+  dstr(d) { return d.toLocaleDateString('en-CA'); }
+  componentDidMount() {
+    this.loadLocal();
+    this.setOutbox(this.outbox());  // anything left unsent from the last visit
+    let url = '';
+    try { url = (localStorage.getItem(LS_API) || '').trim(); } catch (e) {}
+    this._onWake = () => { if (!document.hidden) this.doSync(true); };
+    document.addEventListener('visibilitychange', this._onWake);
+    window.addEventListener('online', this._onWake);
+    this._pollT = setInterval(this._onWake, POLL_MS);
+    if (url) this.setState({ sheetUrl: url }, () => this.doSync(true));
+    else this.doSync(true);
+  }
+  loadLocal() {
+    try {
+      const raw = localStorage.getItem(LS_STATE); if (!raw) return;
+      const s = JSON.parse(raw); const today = this.dstr(new Date()); const yest = this.dstr(new Date(Date.now() - 864e5));
+      const settings = { ...this.defaults(), ...(s.settings || {}) };
+      if (!settings.pin) settings.pin = '1717';
+      const roll = s.today !== today;
+      const coop = s.coop || { lastDate: '', streak: 0 };
+      if (coop.lastDate !== today && coop.lastDate !== yest) coop.streak = 0;
+      this.setState({ settings, today, doneToday: roll ? [] : (s.doneToday || []), doneMeta: roll ? {} : (s.doneMeta || {}), coop });
+    } catch (e) {}
+  }
+  componentWillUnmount() {
+    clearTimeout(this._ft); clearTimeout(this._flushT); clearTimeout(this._retryT); clearTimeout(this._cfgT);
+    clearInterval(this._pollT);
+    if (this._onWake) { document.removeEventListener('visibilitychange', this._onWake); window.removeEventListener('online', this._onWake); }
+  }
+  save() { const s = this.state; try { localStorage.setItem(LS_STATE, JSON.stringify({ settings: s.settings, today: s.today, doneToday: s.doneToday, doneMeta: s.doneMeta, coop: s.coop })); } catch (e) {} }
+  set2(up) { this.setState(up, () => this.save()); }
+
+  // ── Sheet: outbox ─────────────────────────────────────────────────────
+  // Every write is queued locally first, so a tap always lands even with no
+  // signal; the queue drains in order and each op carries the whole row, which
+  // makes replaying it after a failure harmless.
+  apiUrl() { return (this.state.sheetUrl || '').trim(); }
+  outbox() { try { const q = JSON.parse(localStorage.getItem(LS_OUTBOX) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
+  setOutbox(q) {
+    const kept = q.slice(-OUTBOX_MAX);
+    try { localStorage.setItem(LS_OUTBOX, JSON.stringify(kept)); } catch (e) {}
+    // Mirrored into state so rendering never has to touch localStorage —
+    // renderVals runs on every pointermove of a drag.
+    if (kept.length !== this.state.queued) this.setState({ queued: kept.length });
+  }
+  opKey(o) { return o.t + '|' + (o.date || '') + '|' + (o.choreId || ''); }
+  queue(op) {
+    if (!this.apiUrl()) return;
+    op.n = Date.now() + '-' + (++this._seq);
+    const key = this.opKey(op);
+    // Supersede an identical pending op — the newest carries the final row.
+    this.setOutbox(this.outbox().filter(x => this.opKey(x) !== key).concat([op]));
+    clearTimeout(this._flushT);
+    this._flushT = setTimeout(() => this.push(), 300);
+  }
+  post(payload) {
+    // text/plain keeps this a CORS "simple request": Apps Script web apps do
+    // not answer the preflight OPTIONS that application/json would trigger.
+    return fetch(this.apiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' })
+      .then(r => r.text()).then(t => this.parse(t));
+  }
+  parse(text) {
+    let d; try { d = JSON.parse(text); } catch (e) { throw new Error('The web app did not return JSON — re-deploy it'); }
+    if (!d || d.ok !== true) throw new Error((d && d.error) || 'The sheet rejected the change');
+    return d;
+  }
+  async flush() {
+    let q = this.outbox();
+    while (q.length) {
+      const batch = q.slice(0, 25);
+      await this.post({ ops: batch });
+      const sent = {}; for (const o of batch) sent[o.n] = 1;
+      // Re-read: taps during the request appended to the stored queue.
+      q = this.outbox().filter(o => !sent[o.n]);
+      this.setOutbox(q);
+    }
+  }
+  pull() {
+    const u = this.apiUrl();
+    return fetch(u + (u.indexOf('?') === -1 ? '?' : '&') + 'action=state&date=' + encodeURIComponent(this.dstr(new Date())), { redirect: 'follow' })
+      .then(r => r.text()).then(t => this.parse(t));
+  }
+  push() {
+    if (this._busy || !this.apiUrl() || !this.outbox().length) return Promise.resolve();
+    this._busy = true; this.setSync('syncing', 'Saving to the sheet…');
+    return this.flush()
+      .then(() => this.setSync('ok', 'Saved to the sheet'))
+      .catch(err => { this.setSync('error', this.errText(err)); this.retryLater(); })
+      .then(() => { this._busy = false; });
+  }
+  doSync(quiet) {
+    if (this._busy) return Promise.resolve();
+    if (!this.apiUrl()) { this.setSync('off', 'No web app URL — paste one below'); return Promise.resolve(); }
+    this._busy = true; this.setSync('syncing', 'Syncing with the sheet…');
+    return this.flush()
+      .then(() => this.pull())
+      .then(d => { this.applyRemote(d); this.setSync('ok', 'In sync — last checked ' + this.tstr(Date.now())); if (quiet !== true) this.poof('Sheet is up to date'); })
+      .catch(err => { this.setSync('error', this.errText(err)); this.retryLater(); if (quiet !== true) this.poof('Could not reach the sheet'); })
+      .then(() => { this._busy = false; });
+  }
+  retryLater() { clearTimeout(this._retryT); this._retryT = setTimeout(() => this.push(), RETRY_MS); }
+  setSync(status, msg) { this.setState({ sync: { status, msg } }); }
+  errText(err) {
+    const m = (err && err.message) || String(err);
+    // A cross-origin failure surfaces as a bare TypeError with no detail.
+    if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Cannot reach the web app — check the URL and that it is shared with "Anyone"';
+    return m;
+  }
+
+  // ── Sheet: reading state back ─────────────────────────────────────────
+  num(v, dflt) { const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : dflt; }
+  hhmm(v, dflt) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(String(v == null ? '' : v).trim());
+    if (m) return Math.min(1439, (+m[1]) * 60 + (+m[2]));
+    const n = this.num(v, NaN); return isFinite(n) ? n : dflt;
+  }
+  stamp(v, dflt) { const t = v ? Date.parse(v) : NaN; return isFinite(t) ? t : dflt; }
+  applyRemote(d) {
+    // Something was tapped mid-request: keep the local view and push instead,
+    // otherwise the pull would erase a change the sheet has not seen yet.
+    if (this.outbox().length) { clearTimeout(this._flushT); this._flushT = setTimeout(() => this.push(), 300); return; }
+    const today = this.dstr(new Date());
+    const yest = this.dstr(new Date(Date.now() - 864e5));
+    const cfg = d.config || {};
+    const settings = { ...this.state.settings };
+    if (cfg.kid_name != null) settings.kidName = String(cfg.kid_name);
+    if (cfg.parent_pin) settings.pin = String(cfg.parent_pin);
+    settings.baseMin = this.num(cfg.base_minutes, settings.baseMin);
+    settings.startMin = this.hhmm(cfg.start_time, settings.startMin);
+    settings.capMin = Math.max(settings.baseMin, this.num(cfg.cap_minutes, settings.capMin));
+    settings.coopBonus = this.num(cfg.coop_bonus_minutes, settings.coopBonus);
+    if (Array.isArray(d.chores) && d.chores.length) {
+      settings.chores = d.chores.map(c => {
+        const row = { uid: String(c.id), name: String(c.name || ''), sub: String(c.detail || ''), icon: String(c.icon || 'dish'), pts: this.num(c.minutes, 0) };
+        const mp = this.num(c.mastery_minutes, 0);
+        if (mp > 0) row.masteryPts = mp;
+        return row;
+      });
+    }
+    const doneToday = []; const doneMeta = {};
+    for (const a of (d.activity || [])) {
+      const uid = String(a.chore_id || '');
+      if (!uid || a.date !== today || doneMeta[uid]) continue;
+      const status = a.status === 'approved' || a.status === 'sent' ? a.status : 'done';
+      const ts = this.stamp(a.completed_at, Date.now());
+      doneMeta[uid] = { mode: a.mode === 'mastery' ? 'mastery' : 'hour', pts: this.num(a.minutes, 0), ts, status, sentTs: this.stamp(a.sent_at, ts), apprTs: this.stamp(a.approved_at, ts) };
+      doneToday.push(uid);
+    }
+    const rc = d.coop || {};
+    const coop = { lastDate: String(rc.date || ''), streak: this.num(rc.streak_nights, 0) };
+    if (coop.lastDate !== today && coop.lastDate !== yest) coop.streak = 0;
+    this._pulled = true;
+    this.set2({ settings, today, doneToday, doneMeta, coop });
+  }
+
+  // ── Sheet: writing state out ──────────────────────────────────────────
+  iso(ts) { const d = new Date(ts); const p = n => (n < 10 ? '0' : '') + n; return this.dstr(d) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  logOp(uid, m) {
+    this.queue({ t: 'log', date: this.state.today, choreId: uid, mode: m.mode, minutes: m.pts, status: m.status,
+      completedAt: this.iso(m.ts), sentAt: m.sentTs ? this.iso(m.sentTs) : '', approvedAt: m.apprTs ? this.iso(m.apprTs) : '' });
+  }
+  // Settings are bumped a tap at a time — coalesce before writing the sheet.
+  queueSettings() {
+    clearTimeout(this._cfgT);
+    this._cfgT = setTimeout(() => {
+      // Before the first successful read this device is still holding the
+      // built-in defaults; pushing those would overwrite whatever a parent
+      // typed straight into the sheet. The next read wins either way.
+      if (!this._pulled) return;
+      const s = this.state.settings; const p = n => (n < 10 ? '0' : '') + n;
+      this.queue({ t: 'settings', config: {
+        kid_name: s.kidName, parent_pin: s.pin, base_minutes: s.baseMin,
+        start_time: p(Math.floor(s.startMin / 60)) + ':' + p(s.startMin % 60),
+        cap_minutes: s.capMin, coop_bonus_minutes: s.coopBonus,
+      }, chores: s.chores.map((c, i) => ({ id: c.uid, name: c.name, detail: c.sub || '', icon: c.icon || 'dish', minutes: c.pts, mastery_minutes: c.masteryPts || '', sort: i + 1 })) });
+    }, 900);
+  }
+  set3(up) { this.setState(up, () => { this.save(); this.queueSettings(); }); }
+  fmt(m) { m = Math.max(0, Math.round(m)); if (m >= 60) { const h = Math.floor(m / 60), r = m % 60; return r ? h + ' h ' + r + ' min' : h + ' h'; } return m + ' min'; }
+  short(m) { m = Math.max(0, Math.round(m)); if (m >= 60) { const h = Math.floor(m / 60), r = m % 60; return r ? h + 'h ' + r + 'm' : h + 'h'; } return m + 'm'; }
+  clock(m) { let h = Math.floor(m / 60); const mm = m % 60; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + (mm < 10 ? '0' + mm : mm) + ' ' + ap; }
+  tstr(ts) { return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  approvedMin() { const s = this.state; let m = 0; for (const uid of s.doneToday) { const x = s.doneMeta[uid]; if (x && x.status === 'approved') m += x.pts; } if (this.coopIsDone()) m += s.settings.coopBonus; return m; }
+  pendingMin() { const s = this.state; let m = 0; for (const uid of s.doneToday) { const x = s.doneMeta[uid]; if (x && x.status === 'sent') m += x.pts; } return m; }
+  coopIsDone() { return this.state.coop.lastDate === this.state.today; }
+  poof(text) { clearTimeout(this._ft); this.setState({ floater: { id: Date.now(), text } }); this._ft = setTimeout(() => this.setState({ floater: null }), 1100); }
+  finishChore(uid, mode) {
+    const c = this.state.settings.chores.find(x => x.uid === uid);
+    if (!c || this.state.doneToday.includes(uid)) { this.setState({ dragId: null, overZone: false, mastery: null }); return; }
+    const pts = mode === 'mastery' ? (c.masteryPts || c.pts) : c.pts;
+    const meta = { mode, pts, ts: Date.now(), status: 'done' };
+    this.set2(st => ({ dragId: null, overZone: false, mastery: null, doneToday: [...st.doneToday, uid], doneMeta: { ...st.doneMeta, [uid]: meta } }));
+    this.logOp(uid, meta);
+    this.poof('+' + this.fmt(pts) + ' — now tap Send');
+  }
+  undoDone = (e) => {
+    const uid = e.currentTarget.dataset.id; if (!this.state.doneMeta[uid]) return;
+    this.set2(st => { const dm = { ...st.doneMeta }; delete dm[uid]; return { doneToday: st.doneToday.filter(x => x !== uid), doneMeta: dm }; });
+    this.queue({ t: 'unlog', date: this.state.today, choreId: uid });
+  }
+  sendReq = (e) => {
+    const uid = e.currentTarget.dataset.id; const m = this.state.doneMeta[uid]; if (!m || m.status !== 'done') return;
+    const meta = { ...m, status: 'sent', sentTs: Date.now() };
+    this.set2(st => ({ doneMeta: { ...st.doneMeta, [uid]: meta } }));
+    this.logOp(uid, meta);
+    this.poof('Sent for approval');
+  }
+  approveReq = (e) => {
+    const uid = e.currentTarget.dataset.id; const m = this.state.doneMeta[uid]; if (!m || m.status !== 'sent') return;
+    const meta = { ...m, status: 'approved', apprTs: Date.now() };
+    this.set2(st => ({ doneMeta: { ...st.doneMeta, [uid]: meta } }));
+    this.logOp(uid, meta);
+    this.poof('+' + this.fmt(m.pts) + ' approved');
+  }
+  returnReq = (e) => {
+    const uid = e.currentTarget.dataset.id;
+    this.set2(st => { const dm = { ...st.doneMeta }; delete dm[uid]; return { doneToday: st.doneToday.filter(x => x !== uid), doneMeta: dm }; });
+    this.queue({ t: 'unlog', date: this.state.today, choreId: uid });
+    this.poof('Sent back to the list');
+  }
+  lockCoop = () => {
+    const s = this.state; if (s.coop.lastDate === s.today) return;
+    const yest = this.dstr(new Date(Date.now() - 864e5));
+    const streak = s.coop.lastDate === yest ? s.coop.streak + 1 : 1;
+    const b = s.settings.coopBonus;
+    this.set2(st => ({ coop: { lastDate: st.today, streak } }));
+    this.queue({ t: 'coop', date: s.today, streak });
+    this.poof(b ? '+' + this.fmt(b) + ' · Coop locked' : 'Coop locked');
+  }
+  tabTap = (e) => { const t = e.currentTarget.dataset.tab; this.setState(st => ({ tab: t, pinVal: '', pinErr: false, unlocked: { ...st.unlocked, [t === 'approvals' ? 'approvals' : t === 'settings' ? 'settings' : '_']: false } })); }
+  goApprovals = () => this.setState(st => ({ tab: 'approvals', pinVal: '', pinErr: false, unlocked: { ...st.unlocked, approvals: false } }));
+  pinChange = (e) => this.setState({ pinVal: e.target.value, pinErr: false });
+  pinKey = (e) => { if (e.key === 'Enter') this.unlock(); }
+  unlock = () => {
+    const t = this.state.tab; if (t !== 'approvals' && t !== 'settings') return;
+    if (this.state.pinVal === this.state.settings.pin) this.setState(st => ({ unlocked: { ...st.unlocked, [t]: true }, pinVal: '', pinErr: false }));
+    else this.setState({ pinErr: true, pinVal: '' });
+  }
+  pinSetChange = (e) => { const v = e.target.value.trim(); this.set3(s => ({ settings: { ...s.settings, pin: v || s.settings.pin } })); }
+  sheetUrlChange = (e) => {
+    const v = e.target.value.trim();
+    try { localStorage.setItem(LS_API, v); } catch (err) {}
+    this.setState({ sheetUrl: v, sync: { status: v ? 'idle' : 'off', msg: v ? 'Tap Sync now to connect' : 'No web app URL — paste one below' } });
+  }
+  syncNow = () => { this.doSync(false); }
+  setGhost = (el) => { this._ghost = el; }
+  setZone = (el) => { this._zone = el; this._zoneRect = null; }
+  cardDown = (e) => {
+    if (this._drag) return;
+    if (e.pointerType !== 'mouse' && !(e.target.closest && e.target.closest('[data-grip]'))) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    this._drag = { uid: e.currentTarget.dataset.id, sx: e.clientX, sy: e.clientY, active: false };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+  cardMove = (e) => {
+    const dr = this._drag; if (!dr) return;
+    const x = e.clientX - 125, y = e.clientY - 30;
+    if (!dr.active) {
+      if (Math.hypot(e.clientX - dr.sx, e.clientY - dr.sy) < 7) return;
+      dr.active = true;
+      this.setState({ dragId: dr.uid, overZone: false, dragX: x, dragY: y });
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    if (this._ghost) this._ghost.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(2deg)';
+    if (!this._zoneRect && this._zone) this._zoneRect = this._zone.getBoundingClientRect();
+    const zr = this._zoneRect;
+    const over = !!zr && e.clientY > zr.top - 8 && e.clientY < zr.bottom + 24 && e.clientX > zr.left - 8 && e.clientX < zr.right + 8;
+    if (over !== this.state.overZone) this.setState({ overZone: over, dragX: x, dragY: y });
+  }
+  cardUp = () => {
+    const dr = this._drag; this._drag = null; this._zoneRect = null;
+    if (!dr || !dr.active) return;
+    if (this.state.overZone) {
+      const c = this.state.settings.chores.find(x => x.uid === dr.uid);
+      if (c && c.masteryPts) this.setState({ dragId: null, overZone: false, mastery: dr.uid });
+      else this.finishChore(dr.uid, 'hour');
+    } else this.setState({ dragId: null, overZone: false });
+  }
+  cardCancel = () => { this._drag = null; this._zoneRect = null; if (this.state.dragId) this.setState({ dragId: null, overZone: false }); }
+  closeMastery = () => this.setState({ mastery: null });
+  chooseMode = (e) => { const mode = e.currentTarget.dataset.mode; if (this.state.mastery) this.finishChore(this.state.mastery, mode); }
+  nameChange = (e) => { const v = e.target.value; this.set3(s => ({ settings: { ...s.settings, kidName: v } })); }
+  bumpRate = (e) => {
+    const k = e.currentTarget.dataset.k, d = +e.currentTarget.dataset.d;
+    this.set3(s => {
+      const st = { ...s.settings };
+      if (k === 'base') st.baseMin = Math.min(360, Math.max(0, st.baseMin + d * 30));
+      if (k === 'start') st.startMin = Math.min(1320, Math.max(600, st.startMin + d * 30));
+      if (k === 'cap') st.capMin = Math.min(480, Math.max(st.baseMin, st.capMin + d * 30));
+      if (k === 'coop') st.coopBonus = Math.min(60, Math.max(0, st.coopBonus + d * 5));
+      if (k === 'base') st.capMin = Math.max(st.capMin, st.baseMin);
+      return { settings: st };
+    });
+  }
+  bumpChore = (e) => {
+    const ds = e.currentTarget.dataset; const d = +ds.d;
+    this.set3(s => ({ settings: { ...s.settings, chores: s.settings.chores.map(c => c.uid === ds.id ? { ...c, [ds.field]: Math.min(ds.field === 'pts' ? 120 : 180, Math.max(5, (c[ds.field] || 0) + d * 5)) } : c) } }));
+  }
+  clearToday = () => {
+    this.set2({ doneToday: [], doneMeta: {} });
+    this.queue({ t: 'clearDay', date: this.state.today });
+  }
+  renderVals() {
+    const s = this.state; const IC = Component.ICONS;
+    const kid = (s.settings.kidName || this.props.kidName || 'Sawyer').trim() || 'Sawyer';
+    const done = new Set(s.doneToday);
+    const todo = s.settings.chores.filter(c => !done.has(c.uid)).map(c => ({
+      uid: c.uid, name: c.name, sub: c.sub || '', iconD: IC[c.icon] || IC.dish, valLbl: '+' + this.short(c.pts),
+      hasMastery: !!c.masteryPts, masteryLbl: '+' + this.short(c.masteryPts || 0), dim: s.dragId === c.uid ? '0.35' : '1',
+    }));
+    const doneRows = s.doneToday.map((uid, i) => {
+      const c = s.settings.chores.find(x => x.uid === uid); const m = s.doneMeta[uid] || {}; if (!c) return null;
+      const st = m.status || 'done';
+      const meta = '+' + this.fmt(m.pts || 0) + (m.mode === 'mastery' ? ' · mastery' : '') + (st === 'done' ? ' · tap Send' : st === 'sent' ? ' · sent ' + this.tstr(m.sentTs || m.ts) : ' · approved ' + this.tstr(m.apprTs || m.ts));
+      return { uid, name: c.name, bt: i ? '1px solid var(--gray-100)' : 'none', meta, sendOn: st === 'done', waitOn: st === 'sent', apprOn: st === 'approved', undoOn: st !== 'approved', tileBg: st === 'approved' ? 'var(--success-soft)' : 'var(--gray-100)', tileFg: st === 'approved' ? 'var(--success)' : 'var(--gray-400)' };
+    }).filter(Boolean);
+    const pendingRows = s.doneToday.filter(u => (s.doneMeta[u] || {}).status === 'sent').map((uid, i) => {
+      const c = s.settings.chores.find(x => x.uid === uid); const m = s.doneMeta[uid];
+      return c && { uid, name: c.name + (m.mode === 'mastery' ? ' · mastery' : ''), bt: i ? '1px solid var(--gray-100)' : 'none', meta: '+' + this.fmt(m.pts) + ' · sent ' + this.tstr(m.sentTs || m.ts) };
+    }).filter(Boolean);
+    const approvedRows = s.doneToday.filter(u => (s.doneMeta[u] || {}).status === 'approved').map((uid, i) => {
+      const c = s.settings.chores.find(x => x.uid === uid); const m = s.doneMeta[uid];
+      return c && { uid, name: c.name, bt: i ? '1px solid var(--gray-100)' : 'none', meta: 'approved ' + this.tstr(m.apprTs || m.ts), val: '+' + this.short(m.pts) };
+    }).filter(Boolean);
+    const coopDone = this.coopIsDone();
+    const appr = this.approvedMin(); const pend = this.pendingMin();
+    const base = s.settings.baseMin, cap = s.settings.capMin;
+    const todayMin = Math.min(base + appr, cap);
+    const atCap = base + appr >= cap;
+    const mc = s.mastery ? s.settings.chores.find(x => x.uid === s.mastery) : null;
+    const dragC = s.dragId ? s.settings.chores.find(x => x.uid === s.dragId) : null;
+    const remain = todo.length + (coopDone ? 0 : 1);
+    const earnedSent = s.doneToday.reduce((a, u) => a + ((s.doneMeta[u] || {}).pts || 0), 0);
+    const choreSum = s.settings.chores.reduce((a, c) => a + c.pts, 0);
+    const apprLocked = !s.unlocked.approvals, setLocked = !s.unlocked.settings;
+    return {
+      tabToday: s.tab === 'today', tabApprovals: s.tab === 'approvals', tabSettings: s.tab === 'settings', tabTap: this.tabTap, goApprovals: this.goApprovals,
+      todayTint: s.tab === 'today' ? 'var(--blue-600)' : 'var(--gray-500)', apprTint: s.tab === 'approvals' ? 'var(--blue-600)' : 'var(--gray-500)', settingsTint: s.tab === 'settings' ? 'var(--blue-600)' : 'var(--gray-500)',
+      kidInitial: kid[0].toUpperCase(),
+      dateLabel: new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }),
+      remainLabel: remain ? remain + ' left today' : 'everything done',
+      timeBig: this.fmt(todayMin), timeShort: this.short(todayMin), startLabel: this.clock(s.settings.startMin), capLabel: this.fmt(cap), baseLabel: this.fmt(base),
+      screenPct: Math.round(100 * todayMin / Math.max(cap, 1)),
+      pendingOn: pend > 0, pendingText: '+' + this.fmt(pend) + ' waiting for approval', atCap, capNote: 'Maxed out — ' + this.fmt(cap) + ' total',
+      todo, todoEmpty: !todo.length, firstHint: !s.doneToday.length && todo.length > 0, hasDone: doneRows.length > 0, doneRows, earnedLabel: '+' + this.short(earnedSent),
+      cardDown: this.cardDown, cardMove: this.cardMove, cardUp: this.cardUp, cardCancel: this.cardCancel, undoDone: this.undoDone, sendReq: this.sendReq,
+      dragActive: !!s.dragId, dragX: s.dragX, dragY: s.dragY, dragName: dragC ? dragC.name : '', dragVal: dragC ? '+' + this.fmt(dragC.pts) : '', dragIconD: dragC ? (IC[dragC.icon] || '') : '',
+      zoneBg: s.overZone ? 'var(--blue-500)' : 'rgba(238,243,255,.95)', zoneBorder: s.overZone ? 'var(--blue-500)' : 'var(--blue-300)', zoneFg: s.overZone ? '#ffffff' : 'var(--blue-600)', zoneScale: s.overZone ? '1.03' : '1', zoneSub: s.overZone ? 'Let go!' : 'Bring it down here',
+      ghostRef: this.setGhost, zoneRef: this.setZone,
+      coopDone, coopNotDone: !coopDone, lockCoop: this.lockCoop,
+      coopStreakLabel: s.coop.streak > 0 ? s.coop.streak + (s.coop.streak === 1 ? ' night' : ' nights in a row') : 'Start a streak tonight',
+      coopSub: 'Every single night, before bed' + (s.settings.coopBonus ? ' · +' + this.fmt(s.settings.coopBonus) : ''),
+      masteryOpen: !!s.mastery, masteryTitle: mc ? mc.name + ' — how did it go?' : '', chooseMode: this.chooseMode, closeMastery: this.closeMastery,
+      mHourVal: mc ? '+' + this.fmt(mc.pts) + ' of game time' : '', mMastVal: mc ? '+' + this.fmt(mc.masteryPts || 0) + ' of game time' : '',
+      floaterOn: !!s.floater, floaterText: s.floater ? s.floater.text : '',
+      hasPending: pendingRows.length > 0, pendingCount: pendingRows.length,
+      apprLocked, apprOpen: !apprLocked, setLocked, setOpen: !setLocked,
+      lockSub: pendingRows.length ? pendingRows.length + (pendingRows.length === 1 ? ' request is' : ' requests are') + ' waiting. Enter the password to review.' : 'Enter the password to review requests.',
+      pinVal: s.pinVal, pinErr: s.pinErr, pinChange: this.pinChange, pinKey: this.pinKey, unlock: this.unlock,
+      pendingRows, hasPendingRows: pendingRows.length > 0, noPendingRows: !pendingRows.length, approveReq: this.approveReq, returnReq: this.returnReq,
+      approvedRows, hasApproved: approvedRows.length > 0,
+      kidNameVal: s.settings.kidName, kidNamePh: this.props.kidName ?? 'Sawyer', nameChange: this.nameChange,
+      pinSetVal: s.settings.pin, pinSetChange: this.pinSetChange,
+      bumpRate: this.bumpRate, screenNote: this.fmt(base) + ' free at ' + this.clock(s.settings.startMin) + ' — chores can push it to ' + this.fmt(cap) + '.',
+      settingsChores: s.settings.chores.map((c, i) => ({ uid: c.uid, name: c.name, sub: c.sub || '', valLbl: this.short(c.pts), masteryLbl: this.short(c.masteryPts || 0), hasMastery: !!c.masteryPts, bt: i ? '1px solid var(--gray-100)' : 'none' })), bumpChore: this.bumpChore,
+      choreSumNote: 'To-dos add up to +' + this.fmt(choreSum) + ' on top of the ' + this.fmt(base) + ' base.',
+      coopBonusLbl: s.settings.coopBonus ? this.short(s.settings.coopBonus) : 'none',
+      clearToday: this.clearToday,
+      syncLabel: SYNC_LABEL[s.sync.status] || 'Not synced yet',
+      syncTint: SYNC_TINT[s.sync.status] || 'var(--gray-400)',
+      syncSub: s.queued ? s.sync.msg + ' · ' + s.queued + (s.queued === 1 ? ' change waiting' : ' changes waiting') : s.sync.msg,
+      syncNow: this.syncNow, sheetUrlVal: s.sheetUrl, sheetUrlChange: this.sheetUrlChange,
+    };
+  }
+}
+Component.ICONS = {
+  dish: 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7',
+  shovel: 'M2 22v-5l5-5 5 5-5 5zM9.5 14.5L16 8M17 2l5 5-.5.5a3.53 3.53 0 0 1-5 0 3.53 3.53 0 0 1 0-5L17 2z',
+  book: 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z',
+  pencil: 'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4',
+  calc: 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01',
+  zap: 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z',
+};
+</script>
+
+
+</body></html>
