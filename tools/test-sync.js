@@ -322,6 +322,41 @@ async function main() {
     eq('coop chore is never overwritten by the board', coopRow[COLS.indexOf('name')], 'Lock up the chicken coop');
   }
 
+  console.log('\nbackend: the game-time clock round-trips');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const post = ops => JSON.parse(be.doPost({ postData: { contents: JSON.stringify({ ops }) } }).getContent());
+    const state = d => JSON.parse(be.doGet({ parameter: d ? { action: 'state', date: d } : { action: 'state' } }).getContent());
+
+    eq('a fresh day has a blank clock', [state().play.used_seconds, state().play.running], [0, false]);
+
+    post([{ t: 'play', date: today, usedSec: 0, running: true, runStartedAt: today + 'T16:03:07' }]);
+    let p = state().play;
+    eq('a running session is stored', p.running, true);
+    eq('...to the second', p.run_started_at, today + 'T16:03:07');
+
+    post([{ t: 'play', date: today, usedSec: 754, running: false, early: 'approved', requestedAt: today + 'T15:10:00', approvedAt: today + 'T15:11:30' }]);
+    p = state().play;
+    eq('pausing banks the seconds', p.used_seconds, 754);
+    eq('...and clears the run', [p.running, p.run_started_at], [false, '']);
+    eq('the early start is recorded', p.early, 'approved');
+    eq('...with when it was asked', p.requested_at, today + 'T15:10:00');
+    eq('two writes, one row', sheet.dump().filter(r => r[0] === 'play_state').length, 1);
+
+    post([{ t: 'play', date: today, usedSec: 900, running: false, early: 'nonsense' }]);
+    eq('a junk early state is dropped', state().play.early, '');
+
+    const other = '2026-01-02';
+    post([{ t: 'play', date: other, usedSec: 60, running: false }]);
+    eq('another day keeps its own clock', state().play.used_seconds, 900);
+    eq('...readable by date', state(other).play.used_seconds, 60);
+
+    post([{ t: 'clearDay', date: today }]);
+    eq('clearDay wipes the clock too', [state().play.used_seconds, state().play.early], [0, '']);
+    eq('...only for that day', state(other).play.used_seconds, 60);
+  }
+
   console.log('\nboard: a chore travels done -> sent -> approved into the sheet');
   {
     const sheet = fixture();
@@ -574,6 +609,185 @@ async function main() {
     c.finishChore('dishes', 'hour');
     eq('the board still works offline', c.state.doneToday, ['dishes']);
     c.componentWillUnmount();
+  }
+
+  // The clock reads the wall clock through nowSec(), so the tests move the
+  // time of day by overriding it instead of by waiting for four o'clock.
+  console.log('\nboard: the clock burns time only while it runs');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const Component = loadBoard(be, []);
+    const c = new Component({});
+    c.componentDidMount();
+    await settle();
+
+    c.nowSec = () => 8 * 3600;                    // 8am, game time opens at 4pm
+    eq('play is locked', c.playOpen(), false);
+    eq('the wait is eight hours', c.untilSec(), 8 * 3600);
+    eq('nothing spent', c.spentSec(), 0);
+    eq('the whole allowance is left', c.leftSec() / 60, 120);
+    let v = c.renderVals();
+    eq('the hero counts down to the start', v.clkBig, '8:00:00');
+    eq('...and the header pill agrees', v.clockChip, 'in 8h');
+    check('the eyebrow names the time', /UNLOCKS AT 4:00 PM/.test(v.clkEyebrow), v.clkEyebrow);
+    eq('there is nothing to start yet', v.clkCanToggle, false);
+    c.startPlay();
+    eq('starting before the start time is refused', c.state.play.runStart, 0);
+
+    c.nowSec = () => 17 * 3600;                   // 5pm
+    eq('play is open', c.playOpen(), true);
+    v = c.renderVals();
+    eq('the hero flips to time left', v.clkBig, '2:00:00');
+    eq('...and offers a start', [v.clkCanToggle, v.playBtnLabel], [true, 'Start playing']);
+
+    c.startPlay();
+    check('the timer is running', c.state.play.runStart > 0);
+    eq('the button turns into a pause', c.renderVals().playBtnLabel, 'Pause the timer');
+    eq('the tab shows it is live', c.renderVals().clockDot, true);
+
+    // Rewind the session's start rather than sitting here for 20 minutes.
+    c.state.play = { ...c.state.play, runStart: Date.now() - 20 * 60000 };
+    eq('twenty minutes burned', Math.round(c.spentSec() / 60), 20);
+    eq('...leaving 100', Math.round(c.leftSec() / 60), 100);
+    check('Today says so too', /20 min played · 1 h 40 min left/.test(c.renderVals().usedText), c.renderVals().usedText);
+
+    c.stopPlay();
+    eq('pausing banks what was used', Math.round(c.state.play.used / 60), 20);
+    eq('...and stops the burn', c.state.play.runStart, 0);
+    eq('a paused clock holds still', Math.round(c.leftSec() / 60), 100);
+    await settle();
+    const p = JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent()).play;
+    eq('the sheet has the same minutes', Math.round(p.used_seconds / 60), 20);
+    eq('...and knows it is paused', p.running, false);
+
+    c.finishChore('dishes', 'hour');
+    c.sendReq(tap('dishes'));
+    c.askApprove(tap('dishes'));
+    c.pinChange({ target: { value: '1717' } });
+    c.confirmPinAsk();
+    eq('an approval mid-day stretches what is left', Math.round(c.leftSec() / 60), 120);
+    c.componentWillUnmount();
+  }
+
+  console.log('\nboard: the timer stops itself when the time is gone');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const Component = loadBoard(be, []);
+    const c = new Component({});
+    c.componentDidMount();
+    await settle();
+    c.nowSec = () => 17 * 3600;
+    c.startPlay();
+    c.state.play = { ...c.state.play, runStart: Date.now() - 3 * 3600 * 1000 };
+
+    c.tick();
+    eq('the timer stopped itself', c.state.play.runStart, 0);
+    eq('used never exceeds the allowance', c.state.play.used, 120 * 60);
+    eq('nothing left', c.leftSec(), 0);
+    const v = c.renderVals();
+    eq('the hero reads zero', v.clkBig, '0:00');
+    eq('...and says the day is done', v.clkOut, true);
+    eq('there is nothing to restart', v.clkCanToggle, false);
+    await settle();
+    eq('the sheet agrees', JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent()).play.used_seconds, 7200);
+    c.componentWillUnmount();
+  }
+
+  console.log('\nboard: an early start needs a parent');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const kid = new (loadBoard(be, []))({});
+    kid.componentDidMount();
+    await settle();
+    kid.nowSec = () => 8 * 3600;
+
+    kid.askEarly();
+    eq('the ask is recorded', kid.state.play.early, 'requested');
+    eq('...but play stays shut', kid.playOpen(), false);
+    let v = kid.renderVals();
+    eq('the clock says it is waiting', [v.clkEarlyWaiting, v.clkAskEarly], [true, false]);
+    eq('the approvals badge counts it', v.pendingCount, 1);
+    eq('...so Approvals is not empty', v.noPendingRows, false);
+    await settle();
+
+    const parent = new (loadBoard(be, []))({});   // separate localStorage
+    parent.componentDidMount();
+    await settle();
+    parent.nowSec = () => 8 * 3600;
+    eq('the other phone sees the ask', parent.state.play.early, 'requested');
+    check('...with when it was asked', /^Asked .* instead of 4:00 PM$/.test(parent.renderVals().earlyMeta), parent.renderVals().earlyMeta);
+
+    parent.denyEarly();
+    eq('a parent can say not yet', parent.state.play.early, '');
+    await settle();
+    await kid.doSync(true);
+    eq('the kid sees the no', kid.state.play.early, '');
+    eq('...and can ask again', kid.renderVals().clkAskEarly, true);
+    kid.askEarly();
+    await settle();
+    await parent.doSync(true);
+    eq('the second ask lands', parent.state.play.early, 'requested');
+
+    parent.askApproveEarly();
+    eq('approving asks for the password', parent.state.pinAsk, '__early-start');
+    eq('...and says what it is for', parent.renderVals().pinAskTitle, 'Start game time early?');
+    parent.pinChange({ target: { value: '9999' } });
+    parent.confirmPinAsk();
+    eq('a wrong password opens nothing', parent.state.play.early, 'requested');
+    eq('...and says so', parent.state.pinErr, true);
+    parent.pinChange({ target: { value: '1717' } });
+    parent.confirmPinAsk();
+    eq('the right one opens play', parent.state.play.early, 'approved');
+    eq('...before the start time', parent.playOpen(), true);
+    await settle();
+
+    await kid.doSync(true);
+    eq('the kid picks the unlock up', kid.state.play.early, 'approved');
+    eq('...and can play at 8am', kid.playOpen(), true);
+    v = kid.renderVals();
+    eq('the hero shows the allowance', v.clkBig, '2:00:00');
+    eq('...with a start button', v.clkCanToggle, true);
+    kid.startPlay();
+    check('and the timer runs', kid.state.play.runStart > 0);
+    kid.componentWillUnmount();
+    parent.componentWillUnmount();
+  }
+
+  console.log('\nboard: an unanswered early ask expires at the start time');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const c = new (loadBoard(be, []))({});
+    c.componentDidMount();
+    await settle();
+    c.nowSec = () => 8 * 3600;
+    c.askEarly();
+    eq('it is pending in the morning', c.renderVals().pendingCount, 1);
+
+    c.nowSec = () => 17 * 3600;                   // nobody answered; 4pm came
+    const v = c.renderVals();
+    eq('the badge lets it go', v.pendingCount, 0);
+    eq('...Approvals drops the card', v.earlyPending, false);
+    eq('...and reads as empty again', v.noPendingRows, true);
+    eq('the Clock tab just opens', [v.clkCanToggle, v.clkEarlyWaiting], [true, false]);
+    c.componentWillUnmount();
+  }
+
+  console.log('\nboard: a half-written clock row does not eat the day');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const c = new (loadBoard(be, []))({});
+    // 'playing' with no start stamp would otherwise count from the epoch.
+    eq('a running row with no start reads as paused',
+      c.readPlay({ date: today, running: true, run_started_at: '', used_seconds: 120 }, today).runStart, 0);
+    eq('...keeping the banked seconds', c.readPlay({ date: today, running: true, used_seconds: 120 }, today).used, 120);
+    eq('yesterday\'s row is ignored', c.readPlay({ date: '2026-01-02', used_seconds: 9999 }, today).used, 0);
+    eq('a start stamp in the future is clamped to now',
+      c.readPlay({ date: today, running: true, run_started_at: today + 'T23:59:59', used_seconds: 0 }, today).runStart <= Date.now(), true);
   }
 
   console.log(failures ? '\n' + failures + ' FAILING\n' : '\nall passing\n');
