@@ -1,8 +1,14 @@
 # Rewards & Responsibilities
 
-A phone-sized chore board: Sawyer drags a chore into the Done zone, taps **Send**,
-a parent unlocks Approvals with the PIN and approves it, and the approved minutes
+A phone-sized chore board: Sawyer drags a chore into the Done zone and taps
+**Send**. The request lands in Approvals, which anyone can open — each row reads
+*Awaiting approval*, so Sawyer can see exactly what is still outstanding.
+Approving one is what asks for the parent password, and the approved minutes then
 add to the day's video game time.
+
+The password is asked once per visit to Approvals: a parent working through four
+requests types it once, and leaving the tab re-locks it. Settings stays behind
+the same password up front.
 
 Everything the board knows now lives in the **Rewards and Responsibilities**
 Google Sheet, on the `Chore Board Database` tab, through a published Apps Script

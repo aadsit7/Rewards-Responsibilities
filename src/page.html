@@ -1295,25 +1295,9 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
 <sc-if value="{{tabApprovals}}" hint-placeholder-val="{{false}}">
 <div data-screen-label="Approvals">
   <h1 style="margin:0;font:800 21px/1.15 'Poppins',sans-serif;letter-spacing:-0.02em">Approvals</h1>
-  <p style="margin:5px 0 0;font:500 13.5px 'Figtree',sans-serif;color:var(--text-secondary)">Approve a chore to add its game time to today.</p>
+  <p style="margin:5px 0 0;font:500 13.5px 'Figtree',sans-serif;color:var(--text-secondary)">Every request lives here. A parent's password approves one and adds its game time to today.</p>
 
-  <sc-if value="{{apprLocked}}" hint-placeholder-val="{{true}}">
-    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:20px;padding:26px 20px;margin-top:16px;display:flex;flex-direction:column;align-items:center;text-align:center">
-      <div style="width:52px;height:52px;border-radius:999px;background:var(--surface-accent-soft);color:var(--text-accent);display:flex;align-items:center;justify-content:center">
-        <svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1z"></path></svg>
-      </div>
-      <b style="font:700 16px 'Figtree',sans-serif;margin-top:12px">Parents only</b>
-      <span style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-secondary);margin-top:3px">{{lockSub}}</span>
-      <input value="{{pinVal}}" sc-camel-on-change="{{pinChange}}" sc-camel-on-key-down="{{pinKey}}" type="password" sc-camel-input-mode="numeric" sc-camel-auto-complete="off" placeholder="••••" style="margin-top:16px;width:150px;height:46px;border:1px solid var(--border-default);border-radius:12px;text-align:center;font:700 18px 'Poppins',sans-serif;letter-spacing:.35em;color:var(--text-primary);background:var(--surface-card);outline:none">
-      <sc-if value="{{pinErr}}" hint-placeholder-val="{{false}}">
-        <span style="font:600 12px 'Figtree',sans-serif;color:var(--danger);margin-top:8px">Wrong password — try again.</span>
-      </sc-if>
-      <button sc-camel-on-click="{{unlock}}" style="margin-top:12px;width:150px;height:42px;border:none;border-radius:12px;background:var(--accent);color:#fff;font:700 14px 'Figtree',sans-serif;cursor:pointer" style-active="background:var(--accent-press);transform:scale(.97)">Unlock</button>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{apprOpen}}" hint-placeholder-val="{{false}}">
-    <div>
+  <div>
       <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Waiting for approval</h2>
       <sc-if value="{{hasPendingRows}}" hint-placeholder-val="{{false}}">
         <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
@@ -1329,7 +1313,7 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
               <button data-id="{{r.uid}}" sc-camel-on-click="{{returnReq}}" aria-label="Send back" style="flex:none;width:34px;height:34px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--surface-card);color:var(--gray-400);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)">
                 <svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
               </button>
-              <button data-id="{{r.uid}}" sc-camel-on-click="{{approveReq}}" style="flex:none;display:flex;align-items:center;gap:6px;border:none;cursor:pointer;background:var(--accent);color:#fff;border-radius:999px;padding:8px 13px;font:700 12.5px 'Figtree',sans-serif" style-active="background:var(--accent-press);transform:scale(.96)">
+              <button data-id="{{r.uid}}" sc-camel-on-click="{{askApprove}}" style="flex:none;display:flex;align-items:center;gap:6px;border:none;cursor:pointer;background:var(--accent);color:#fff;border-radius:999px;padding:8px 13px;font:700 12.5px 'Figtree',sans-serif" style-active="background:var(--accent-press);transform:scale(.96)">
                 <svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
                 <span>Approve</span>
               </button>
@@ -1358,8 +1342,7 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
           </sc-for>
         </div>
       </sc-if>
-    </div>
-  </sc-if>
+  </div>
 </div>
 </sc-if>
 
@@ -1559,6 +1542,19 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
     </button>
   </div>
 </x-import>
+
+<x-import component-from-global-scope="AdsitDesignSystem_ab046a.Modal" open="{{pinAskOpen}}" sc-camel-on-close="{{closePinAsk}}" size="sm" title="{{pinAskTitle}}" description="A parent has to sign off — enter the password." hint-size="1px,1px">
+  <div style="display:flex;flex-direction:column;align-items:center">
+    <input value="{{pinVal}}" sc-camel-on-change="{{pinChange}}" sc-camel-on-key-down="{{pinAskKey}}" type="password" sc-camel-input-mode="numeric" sc-camel-auto-complete="off" placeholder="••••" style="width:160px;height:48px;border:1px solid var(--border-default);border-radius:12px;text-align:center;font:700 18px 'Poppins',sans-serif;letter-spacing:.35em;color:var(--text-primary);background:var(--surface-card);outline:none">
+    <sc-if value="{{pinErr}}" hint-placeholder-val="{{false}}">
+      <span style="font:600 12px 'Figtree',sans-serif;color:var(--danger);margin-top:8px">Wrong password — try again.</span>
+    </sc-if>
+    <button sc-camel-on-click="{{confirmPinAsk}}" style="margin-top:14px;width:100%;height:46px;display:flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:14px;background:var(--accent);color:#fff;font:700 15px 'Figtree',sans-serif;cursor:pointer" style-active="background:var(--accent-press);transform:scale(.98)">
+      <svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+      <span>{{pinAskAction}}</span>
+    </button>
+  </div>
+</x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:393,&quot;height&quot;:852},&quot;kidName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Sawyer&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Family&quot;}}">
 // ── Google Sheet ────────────────────────────────────────────────────────
@@ -1580,7 +1576,7 @@ const SYNC_TINT = { idle: 'var(--gray-400)', syncing: 'var(--blue-500)', ok: 'va
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'today', settings: this.defaults(), today: this.dstr(new Date()), doneToday: [], doneMeta: {}, coop: { lastDate: '', streak: 0 }, dragId: null, dragX: 0, dragY: 0, overZone: false, mastery: null, floater: null, unlocked: { approvals: false, settings: false }, pinVal: '', pinErr: false, sheetUrl: SHEET_API, sync: { status: 'idle', msg: 'Not synced yet' }, queued: 0 };
+    this.state = { tab: 'today', settings: this.defaults(), today: this.dstr(new Date()), doneToday: [], doneMeta: {}, coop: { lastDate: '', streak: 0 }, dragId: null, dragX: 0, dragY: 0, overZone: false, mastery: null, floater: null, unlocked: { approvals: false, settings: false }, pinVal: '', pinErr: false, pinAsk: null, sheetUrl: SHEET_API, sync: { status: 'idle', msg: 'Not synced yet' }, queued: 0 };
     this._drag = null; this._ghost = null; this._zone = null; this._zoneRect = null;
     this._seq = 0;
   }
@@ -1803,8 +1799,24 @@ class Component extends DCLogic {
     this.logOp(uid, meta);
     this.poof('Sent for approval');
   }
-  approveReq = (e) => {
-    const uid = e.currentTarget.dataset.id; const m = this.state.doneMeta[uid]; if (!m || m.status !== 'sent') return;
+  // Anyone can read the Approvals tab; the password guards the act of
+  // approving, asked for the first time a request is signed off on this visit.
+  askApprove = (e) => {
+    const uid = e.currentTarget.dataset.id;
+    if (!this.state.doneMeta[uid] || this.state.doneMeta[uid].status !== 'sent') return;
+    if (this.state.unlocked.approvals) { this.approve(uid); return; }
+    this.setState({ pinAsk: uid, pinVal: '', pinErr: false });
+  }
+  closePinAsk = () => this.setState({ pinAsk: null, pinVal: '', pinErr: false });
+  pinAskKey = (e) => { if (e.key === 'Enter') this.confirmPinAsk(); }
+  confirmPinAsk = () => {
+    const uid = this.state.pinAsk; if (!uid) return;
+    if (this.state.pinVal !== this.state.settings.pin) { this.setState({ pinErr: true, pinVal: '' }); return; }
+    this.setState(st => ({ pinAsk: null, pinVal: '', pinErr: false, unlocked: { ...st.unlocked, approvals: true } }));
+    this.approve(uid);
+  }
+  approve(uid) {
+    const m = this.state.doneMeta[uid]; if (!m || m.status !== 'sent') return;
     const meta = { ...m, status: 'approved', apprTs: Date.now() };
     this.set2(st => ({ doneMeta: { ...st.doneMeta, [uid]: meta } }));
     this.logOp(uid, meta);
@@ -1825,13 +1837,15 @@ class Component extends DCLogic {
     this.queue({ t: 'coop', date: s.today, streak });
     this.poof(b ? '+' + this.fmt(b) + ' · Coop locked' : 'Coop locked');
   }
-  tabTap = (e) => { const t = e.currentTarget.dataset.tab; this.setState(st => ({ tab: t, pinVal: '', pinErr: false, unlocked: { ...st.unlocked, [t === 'approvals' ? 'approvals' : t === 'settings' ? 'settings' : '_']: false } })); }
-  goApprovals = () => this.setState(st => ({ tab: 'approvals', pinVal: '', pinErr: false, unlocked: { ...st.unlocked, approvals: false } }));
+  // Leaving a guarded tab re-locks it, so a walk-away does not leave the
+  // password standing open.
+  tabTap = (e) => { const t = e.currentTarget.dataset.tab; this.setState(st => ({ tab: t, pinAsk: null, pinVal: '', pinErr: false, unlocked: { ...st.unlocked, [t === 'approvals' ? 'approvals' : t === 'settings' ? 'settings' : '_']: false } })); }
+  goApprovals = () => this.setState(st => ({ tab: 'approvals', pinAsk: null, pinVal: '', pinErr: false, unlocked: { ...st.unlocked, approvals: false } }));
   pinChange = (e) => this.setState({ pinVal: e.target.value, pinErr: false });
   pinKey = (e) => { if (e.key === 'Enter') this.unlock(); }
   unlock = () => {
-    const t = this.state.tab; if (t !== 'approvals' && t !== 'settings') return;
-    if (this.state.pinVal === this.state.settings.pin) this.setState(st => ({ unlocked: { ...st.unlocked, [t]: true }, pinVal: '', pinErr: false }));
+    if (this.state.tab !== 'settings') return;
+    if (this.state.pinVal === this.state.settings.pin) this.setState(st => ({ unlocked: { ...st.unlocked, settings: true }, pinVal: '', pinErr: false }));
     else this.setState({ pinErr: true, pinVal: '' });
   }
   pinSetChange = (e) => { const v = e.target.value.trim(); this.set3(s => ({ settings: { ...s.settings, pin: v || s.settings.pin } })); }
@@ -1915,7 +1929,7 @@ class Component extends DCLogic {
     }).filter(Boolean);
     const pendingRows = s.doneToday.filter(u => (s.doneMeta[u] || {}).status === 'sent').map((uid, i) => {
       const c = s.settings.chores.find(x => x.uid === uid); const m = s.doneMeta[uid];
-      return c && { uid, name: c.name + (m.mode === 'mastery' ? ' · mastery' : ''), bt: i ? '1px solid var(--gray-100)' : 'none', meta: '+' + this.fmt(m.pts) + ' · sent ' + this.tstr(m.sentTs || m.ts) };
+      return c && { uid, name: c.name + (m.mode === 'mastery' ? ' · mastery' : ''), bt: i ? '1px solid var(--gray-100)' : 'none', meta: 'Awaiting approval · +' + this.fmt(m.pts) + ' · sent ' + this.tstr(m.sentTs || m.ts) };
     }).filter(Boolean);
     const approvedRows = s.doneToday.filter(u => (s.doneMeta[u] || {}).status === 'approved').map((uid, i) => {
       const c = s.settings.chores.find(x => x.uid === uid); const m = s.doneMeta[uid];
@@ -1931,7 +1945,8 @@ class Component extends DCLogic {
     const remain = todo.length + (coopDone ? 0 : 1);
     const earnedSent = s.doneToday.reduce((a, u) => a + ((s.doneMeta[u] || {}).pts || 0), 0);
     const choreSum = s.settings.chores.reduce((a, c) => a + c.pts, 0);
-    const apprLocked = !s.unlocked.approvals, setLocked = !s.unlocked.settings;
+    const setLocked = !s.unlocked.settings;
+    const pinAskC = s.pinAsk ? s.settings.chores.find(x => x.uid === s.pinAsk) : null;
     return {
       tabToday: s.tab === 'today', tabApprovals: s.tab === 'approvals', tabSettings: s.tab === 'settings', tabTap: this.tabTap, goApprovals: this.goApprovals,
       todayTint: s.tab === 'today' ? 'var(--blue-600)' : 'var(--gray-500)', apprTint: s.tab === 'approvals' ? 'var(--blue-600)' : 'var(--gray-500)', settingsTint: s.tab === 'settings' ? 'var(--blue-600)' : 'var(--gray-500)',
@@ -1953,10 +1968,12 @@ class Component extends DCLogic {
       mHourVal: mc ? '+' + this.fmt(mc.pts) + ' of game time' : '', mMastVal: mc ? '+' + this.fmt(mc.masteryPts || 0) + ' of game time' : '',
       floaterOn: !!s.floater, floaterText: s.floater ? s.floater.text : '',
       hasPending: pendingRows.length > 0, pendingCount: pendingRows.length,
-      apprLocked, apprOpen: !apprLocked, setLocked, setOpen: !setLocked,
-      lockSub: pendingRows.length ? pendingRows.length + (pendingRows.length === 1 ? ' request is' : ' requests are') + ' waiting. Enter the password to review.' : 'Enter the password to review requests.',
+      setLocked, setOpen: !setLocked,
       pinVal: s.pinVal, pinErr: s.pinErr, pinChange: this.pinChange, pinKey: this.pinKey, unlock: this.unlock,
-      pendingRows, hasPendingRows: pendingRows.length > 0, noPendingRows: !pendingRows.length, approveReq: this.approveReq, returnReq: this.returnReq,
+      pinAskOpen: !!s.pinAsk, closePinAsk: this.closePinAsk, pinAskKey: this.pinAskKey, confirmPinAsk: this.confirmPinAsk,
+      pinAskTitle: pinAskC ? 'Approve ' + pinAskC.name + '?' : 'Approve this chore?',
+      pinAskAction: pinAskC ? 'Approve +' + this.short((s.doneMeta[s.pinAsk] || {}).pts || 0) : 'Approve',
+      pendingRows, hasPendingRows: pendingRows.length > 0, noPendingRows: !pendingRows.length, askApprove: this.askApprove, returnReq: this.returnReq,
       approvedRows, hasApproved: approvedRows.length > 0,
       kidNameVal: s.settings.kidName, kidNamePh: this.props.kidName ?? 'Sawyer', nameChange: this.nameChange,
       pinSetVal: s.settings.pin, pinSetChange: this.pinSetChange,

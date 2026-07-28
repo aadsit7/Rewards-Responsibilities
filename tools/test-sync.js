@@ -190,6 +190,7 @@ function loadBoard(backend, log) {
   sandbox.globalThis = sandbox;
   // Minimal stand-in for the design-system base class.
   sandbox.DCLogic = class {
+    constructor(props) { this.props = props || {}; }
     setState(up, cb) {
       const patch = typeof up === 'function' ? up(this.state) : up;
       this.state = Object.assign({}, this.state, patch);
@@ -347,7 +348,10 @@ async function main() {
     s = JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
     eq('send updated the row', s.activity[0].status, 'sent');
 
-    c.approveReq(tap('dishes'));
+    c.askApprove(tap('dishes'));
+    eq('approve asks for the password first', c.state.pinAsk, 'dishes');
+    c.pinChange({ target: { value: '1717' } });
+    c.confirmPinAsk();
     await settle();
     s = JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
     eq('approve updated the row', s.activity[0].status, 'approved');
@@ -428,13 +432,70 @@ async function main() {
     eq('...with mastery minutes', parent.state.doneMeta.math.pts, 30);
     eq('...as sent', parent.state.doneMeta.math.status, 'sent');
 
-    parent.approveReq(tap('math'));
+    parent.askApprove(tap('math'));
+    parent.pinChange({ target: { value: '1717' } });
+    parent.confirmPinAsk();
     await settle();
     await kid.doSync(true);
     eq('kid picks the approval back up', kid.state.doneMeta.math.status, 'approved');
     eq('kid credits the minutes', kid.approvedMin(), 30);
     kid.componentWillUnmount();
     parent.componentWillUnmount();
+  }
+
+  console.log('\nboard: the password guards approving, not reading');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const Component = loadBoard(be, []);
+    const c = new Component({});
+    c.componentDidMount();
+    await settle();
+    c.finishChore('dishes', 'hour');
+    c.sendReq(tap('dishes'));
+    await settle();
+
+    // The request is readable with no password at all.
+    const v = c.renderVals();
+    eq('the request is listed', v.pendingRows.map(r => r.uid), ['dishes']);
+    check('...and reads as awaiting approval', /^Awaiting approval/.test(v.pendingRows[0].meta), v.pendingRows[0].meta);
+    eq('nothing is unlocked', c.state.unlocked.approvals, false);
+
+    c.askApprove(tap('dishes'));
+    eq('approve opens the password prompt', c.state.pinAsk, 'dishes');
+    eq('still waiting', c.state.doneMeta.dishes.status, 'sent');
+    eq('the prompt names the chore', c.renderVals().pinAskTitle, 'Approve Dishes?');
+
+    c.pinChange({ target: { value: '9999' } });
+    c.confirmPinAsk();
+    eq('a wrong password is refused', c.state.doneMeta.dishes.status, 'sent');
+    eq('...and says so', c.state.pinErr, true);
+    eq('...leaving the prompt open', c.state.pinAsk, 'dishes');
+
+    c.closePinAsk();
+    eq('backing out approves nothing', c.state.doneMeta.dishes.status, 'sent');
+    eq('prompt closed', c.state.pinAsk, null);
+
+    c.askApprove(tap('dishes'));
+    c.pinChange({ target: { value: '1717' } });
+    c.confirmPinAsk();
+    eq('the right password approves', c.state.doneMeta.dishes.status, 'approved');
+    eq('minutes credited', c.approvedMin(), 20);
+    await settle();
+    eq('and it reached the sheet', JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent()).activity[0].status, 'approved');
+
+    // A second approval in the same visit does not re-ask...
+    c.finishChore('math', 'hour');
+    c.sendReq(tap('math'));
+    c.askApprove(tap('math'));
+    eq('no second prompt in the same visit', c.state.pinAsk, null);
+    eq('approved straight away', c.state.doneMeta.math.status, 'approved');
+
+    // ...but leaving the tab re-locks it.
+    c.tabTap({ currentTarget: { dataset: { tab: 'today' } } });
+    c.tabTap({ currentTarget: { dataset: { tab: 'approvals' } } });
+    eq('re-locked on re-entry', c.state.unlocked.approvals, false);
+    c.componentWillUnmount();
   }
 
   console.log('\nboard: offline taps are queued and replayed');
