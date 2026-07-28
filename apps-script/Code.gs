@@ -1,0 +1,358 @@
+/**
+ * Rewards & Responsibilities — Google Sheet backend for the chore board.
+ *
+ * Paste this into the Apps Script project behind the published web app, then
+ * Deploy › Manage deployments › edit › Version: New version › Deploy.
+ * The deployment must be "Execute as: Me" and "Who has access: Anyone" —
+ * anything narrower makes the browser request fail before it reaches this code.
+ *
+ * Reads:   GET  ?action=state[&date=YYYY-MM-DD]  -> config, chores, coop, activity
+ *          GET  ?action=ping                     -> liveness check
+ * Writes:  POST {"ops":[ ... ]}                  -> applied in order
+ *
+ * The board posts JSON as text/plain on purpose: that keeps it a CORS "simple
+ * request", and Apps Script web apps cannot answer the preflight OPTIONS that
+ * an application/json content type would trigger.
+ *
+ * Ops the board sends:
+ *   {t:'log',      date, choreId, mode, minutes, status, completedAt, sentAt, approvedAt}
+ *   {t:'unlog',    date, choreId}
+ *   {t:'coop',     date, streak}
+ *   {t:'clearDay', date}
+ *   {t:'settings', config:{...}, chores:[{id, name, detail, icon, minutes, mastery_minutes, sort}]}
+ *
+ * Every op is an upsert or a delete keyed on the row's identity, so a retry
+ * after a dropped connection re-applies cleanly instead of duplicating rows.
+ */
+
+/** Spreadsheet holding the board. Leave '' if this project is bound to it. */
+var SHEET_ID = '11mkT_zS7sVSk_MPmQp53CMuNti9sg6q-Qgc-pNw3Zuk';
+var TAB_NAME = 'Chore Board Database';
+
+var COLS = ['record_type', 'id', 'value', 'name', 'detail', 'icon', 'minutes',
+  'mastery_minutes', 'sort', 'date', 'chore_id', 'mode', 'status',
+  'completed_at', 'sent_at', 'approved_at', 'streak_nights', 'notes'];
+
+/** The coop is its own card in the app, not a draggable chore. */
+var COOP_CHORE_ID = 'chicken-coop';
+var CONFIG_KEYS = ['kid_name', 'parent_pin', 'base_minutes', 'start_time',
+  'cap_minutes', 'coop_bonus_minutes'];
+var STATUSES = ['done', 'sent', 'approved'];
+
+// ── Entry points ────────────────────────────────────────────────────────────
+
+function doGet(e) {
+  try {
+    var p = (e && e.parameter) || {};
+    var action = p.action || 'state';
+    if (action === 'ping') return json({ ok: true, pong: true, tab: TAB_NAME });
+    if (action !== 'state') throw new Error('Unknown action: ' + action);
+    return json(readState(p.date || ''));
+  } catch (err) {
+    return json({ ok: false, error: msg(err) });
+  }
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    // Two phones can tap at the same moment; serialise so neither read-modify
+    // -write pass sees a half-applied sheet.
+    lock.waitLock(25000);
+    var body = parseBody(e);
+    var ops = body.ops || (body.op ? [body.op] : []);
+    if (!ops.length) throw new Error('No ops in the request');
+    var b = book();
+    var results = [];
+    for (var i = 0; i < ops.length; i++) results.push(applyOp(b, ops[i]));
+    SpreadsheetApp.flush();
+    return json({ ok: true, applied: results.length, results: results });
+  } catch (err) {
+    return json({ ok: false, error: msg(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (ignored) {}
+  }
+}
+
+// ── Read ────────────────────────────────────────────────────────────────────
+
+function readState(dateStr) {
+  var b = book();
+  var today = dateStr ? reqDate(dateStr) : Utilities.formatDate(new Date(), b.tz, 'yyyy-MM-dd');
+  var config = {}, chores = [], activity = [];
+  var coop = { date: '', streak_nights: 0 };
+
+  readRows(b.sh).forEach(function (r) {
+    var type = String(r.record_type || '').trim();
+    var id = String(r.id || '').trim();
+    if (type === 'config') {
+      if (!id) return;
+      config[id] = id === 'start_time' ? normTime(r.value, b.tz) : scalar(r.value, b.tz);
+    } else if (type === 'chore') {
+      if (!id || id === COOP_CHORE_ID) return;
+      chores.push({
+        id: id, name: String(r.name || ''), detail: String(r.detail || ''),
+        icon: String(r.icon || '') || 'dish', minutes: numOr(r.minutes, 0),
+        mastery_minutes: numOr(r.mastery_minutes, 0), sort: numOr(r.sort, 999)
+      });
+    } else if (type === 'coop_state') {
+      coop = { date: normDate(r.date, b.tz), streak_nights: numOr(r.streak_nights, 0) };
+    } else if (type === 'activity_log') {
+      if (normDate(r.date, b.tz) !== today) return;
+      activity.push({
+        id: id, date: today, chore_id: String(r.chore_id || '').trim(),
+        mode: String(r.mode || 'hour'), status: String(r.status || 'done'),
+        minutes: numOr(r.minutes, 0),
+        completed_at: normStamp(r.completed_at, b.tz),
+        sent_at: normStamp(r.sent_at, b.tz),
+        approved_at: normStamp(r.approved_at, b.tz)
+      });
+    }
+  });
+
+  chores.sort(function (a, z) { return a.sort - z.sort; });
+  return { ok: true, date: today, timezone: b.tz, config: config, chores: chores, coop: coop, activity: activity };
+}
+
+// ── Write ───────────────────────────────────────────────────────────────────
+
+function applyOp(b, op) {
+  var t = String((op && op.t) || '');
+  if (t === 'log') return opLog(b, op);
+  if (t === 'unlog') return opUnlog(b, op);
+  if (t === 'coop') return opCoop(b, op);
+  if (t === 'clearDay') return opClearDay(b, op);
+  if (t === 'settings') return opSettings(b, op);
+  throw new Error('Unknown op: ' + t);
+}
+
+function opLog(b, op) {
+  var date = reqDate(op.date);
+  var choreId = String(op.choreId || '').trim();
+  if (!choreId) throw new Error('log op is missing choreId');
+  var status = STATUSES.indexOf(op.status) >= 0 ? op.status : 'done';
+  upsert(b, activityMatch(b, date, choreId), {
+    record_type: 'activity_log', id: date + '_' + choreId, date: date,
+    chore_id: choreId, minutes: numOr(op.minutes, 0),
+    mode: op.mode === 'mastery' ? 'mastery' : 'hour', status: status,
+    completed_at: String(op.completedAt || ''),
+    sent_at: String(op.sentAt || ''),
+    approved_at: String(op.approvedAt || '')
+  });
+  return { t: 'log', id: date + '_' + choreId, status: status };
+}
+
+function opUnlog(b, op) {
+  var date = reqDate(op.date);
+  var choreId = String(op.choreId || '').trim();
+  if (!choreId) throw new Error('unlog op is missing choreId');
+  return { t: 'unlog', removed: deleteWhere(b, activityMatch(b, date, choreId)) };
+}
+
+function opClearDay(b, op) {
+  var date = reqDate(op.date);
+  return {
+    t: 'clearDay',
+    removed: deleteWhere(b, function (r) {
+      return isType(r, 'activity_log') && normDate(r.date, b.tz) === date;
+    })
+  };
+}
+
+function opCoop(b, op) {
+  var date = reqDate(op.date);
+  var streak = Math.max(0, Math.round(numOr(op.streak, 0)));
+  upsert(b, function (r) { return isType(r, 'coop_state'); },
+    { record_type: 'coop_state', id: 'coop', date: date, streak_nights: streak });
+  return { t: 'coop', date: date, streak_nights: streak };
+}
+
+function opSettings(b, op) {
+  var cfg = op.config || {};
+  var written = 0;
+  CONFIG_KEYS.forEach(function (key) {
+    if (!(key in cfg)) return;
+    var row = upsert(b, function (r) {
+      return isType(r, 'config') && String(r.id || '').trim() === key;
+    }, { record_type: 'config', id: key, value: cfg[key] });
+    // A PIN is digits that must stay digits: 0717 as a number becomes 717.
+    if (key === 'parent_pin') {
+      var cell = b.sh.getRange(row, COLS.indexOf('value') + 1);
+      cell.setNumberFormat('@');
+      cell.setValue(String(cfg[key]));
+    }
+    written++;
+  });
+
+  var chores = op.chores || [];
+  chores.forEach(function (c) {
+    var id = String((c && c.id) || '').trim();
+    if (!id || id === COOP_CHORE_ID) return;
+    upsert(b, function (r) {
+      return isType(r, 'chore') && String(r.id || '').trim() === id;
+    }, {
+      record_type: 'chore', id: id, name: String(c.name || ''),
+      detail: String(c.detail || ''), icon: String(c.icon || '') || 'dish',
+      minutes: numOr(c.minutes, 0),
+      mastery_minutes: c.mastery_minutes === '' || c.mastery_minutes == null ? '' : numOr(c.mastery_minutes, 0),
+      sort: numOr(c.sort, 999)
+    });
+  });
+  // Chores are upserted, never pruned: a row the board does not know about
+  // (the coop, or one a parent added mid-day) is left untouched.
+  return { t: 'settings', config: written, chores: chores.length };
+}
+
+function activityMatch(b, date, choreId) {
+  return function (r) {
+    return isType(r, 'activity_log') &&
+      normDate(r.date, b.tz) === date &&
+      String(r.chore_id || '').trim() === choreId;
+  };
+}
+
+// ── Sheet plumbing ──────────────────────────────────────────────────────────
+
+function book() {
+  var ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
+  if (!ss) throw new Error('No spreadsheet — set SHEET_ID at the top of Code.gs');
+  var sh = ss.getSheetByName(TAB_NAME);
+  if (!sh) throw new Error('No tab named "' + TAB_NAME + '" in ' + ss.getName());
+  return { ss: ss, sh: sh, tz: ss.getSpreadsheetTimeZone() };
+}
+
+function readRows(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var values = sh.getRange(2, 1, last - 1, COLS.length).getValues();
+  return values.map(function (v, i) {
+    var o = { _row: i + 2 };
+    for (var c = 0; c < COLS.length; c++) o[COLS[c]] = v[c];
+    return o;
+  });
+}
+
+/** Update the first matching row, or append one. Returns the row number. */
+function upsert(b, match, patch) {
+  var rows = readRows(b.sh);
+  for (var i = 0; i < rows.length; i++) {
+    if (!match(rows[i])) continue;
+    // Merge rather than replace so the notes column and anything a parent
+    // typed into an unrelated cell survives the write.
+    var merged = COLS.map(function (c) {
+      return patch[c] === undefined ? rows[i][c] : patch[c];
+    });
+    b.sh.getRange(rows[i]._row, 1, 1, COLS.length).setValues([merged]);
+    return rows[i]._row;
+  }
+  b.sh.appendRow(COLS.map(function (c) {
+    return patch[c] === undefined ? '' : patch[c];
+  }));
+  return b.sh.getLastRow();
+}
+
+function deleteWhere(b, match) {
+  var hits = readRows(b.sh).filter(match);
+  for (var i = hits.length - 1; i >= 0; i--) b.sh.deleteRow(hits[i]._row);
+  return hits.length;
+}
+
+function isType(row, type) {
+  return String(row.record_type || '').trim() === type;
+}
+
+// ── Coercion ────────────────────────────────────────────────────────────────
+// Sheets turns "2026-07-28" into a Date and "16:00" into a time value the
+// moment either is typed, so every read normalises back to plain strings.
+
+function isDate(v) {
+  return Object.prototype.toString.call(v) === '[object Date]';
+}
+
+function pad2(n) {
+  return (n < 10 ? '0' : '') + n;
+}
+
+function numOr(v, dflt) {
+  if (v === '' || v === null || v === undefined) return dflt;
+  if (typeof v === 'number') return v;
+  var n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+  return isNaN(n) ? dflt : n;
+}
+
+function scalar(v, tz) {
+  if (isDate(v)) return Utilities.formatDate(v, tz, "yyyy-MM-dd'T'HH:mm");
+  return v;
+}
+
+function normDate(v, tz) {
+  if (v === '' || v === null || v === undefined) return '';
+  if (isDate(v)) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+  var s = String(v).trim();
+  var iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (iso) return iso[0];
+  var us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
+  if (us) return us[3] + '-' + pad2(+us[1]) + '-' + pad2(+us[2]);
+  return s;
+}
+
+function normStamp(v, tz) {
+  if (v === '' || v === null || v === undefined) return '';
+  if (isDate(v)) return Utilities.formatDate(v, tz, "yyyy-MM-dd'T'HH:mm");
+  return String(v).trim();
+}
+
+function normTime(v, tz) {
+  if (v === '' || v === null || v === undefined) return '';
+  if (isDate(v)) return Utilities.formatDate(v, tz, 'HH:mm');
+  if (typeof v === 'number') {
+    // A time-formatted cell reads back as a fraction of a day.
+    var mins = v > 0 && v < 1 ? Math.round(v * 1440) : Math.round(v);
+    return pad2(Math.floor(mins / 60) % 24) + ':' + pad2(mins % 60);
+  }
+  var m = /^(\d{1,2}):(\d{2})/.exec(String(v).trim());
+  return m ? pad2(+m[1]) + ':' + m[2] : String(v).trim();
+}
+
+function reqDate(v) {
+  var s = normDate(v, Session.getScriptTimeZone());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Error('Bad date: ' + v);
+  return s;
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+
+function parseBody(e) {
+  var raw = (e && e.postData && e.postData.contents) ||
+    (e && e.parameter && e.parameter.payload) || '';
+  if (!raw) throw new Error('Empty request body');
+  return JSON.parse(raw);
+}
+
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function msg(err) {
+  return String((err && err.message) || err);
+}
+
+// ── Run these from the editor ───────────────────────────────────────────────
+
+/** Sanity check: logs what the board would load right now. */
+function testReadState() {
+  Logger.log(JSON.stringify(readState(''), null, 2));
+}
+
+/** Writes the header row if the tab is empty. Safe to re-run. */
+function setupHeaders() {
+  var b = book();
+  if (b.sh.getLastRow() > 0) {
+    Logger.log('Tab already has data — nothing to do.');
+    return;
+  }
+  b.sh.getRange(1, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold');
+  b.sh.setFrozenRows(1);
+  Logger.log('Header row written.');
+}
