@@ -10,6 +10,12 @@ The password is asked once per visit to Approvals: a parent working through four
 requests types it once, and leaving the tab re-locks it. Settings stays behind
 the same password up front.
 
+The **Clock** tab is where that time gets spent. Before the start time it counts
+down to it and offers *Ask to start early*, which lands in Approvals like any
+other request. After it, the same screen counts down what is left — but only
+while the timer is running, so minutes banked at four o'clock are still there
+after dinner. The header pill mirrors it from every tab.
+
 Everything the board knows now lives in the **Rewards and Responsibilities**
 Google Sheet, on the `Chore Board Database` tab, through a published Apps Script
 web app. Chores, approvals, the coop streak and every setting write back as they
@@ -33,7 +39,7 @@ artifact.
 ```sh
 python3 tools/bundle.py inject    # after editing src/page.html
 python3 tools/bundle.py check     # exit 1 if the two have drifted
-node tools/test-sync.js           # 70 checks, ~2s
+node tools/test-sync.js           # 163 checks, ~15s
 ```
 
 ## Deploying the backend
@@ -82,6 +88,10 @@ under Settings › Google Sheet. It is stored per device.
   after a dropped connection updates the row instead of duplicating it.
 - **Untouched columns survive.** `notes`, and the `chicken-coop` chore row the
   board treats as its own card, are never overwritten.
+- **The clock is a timestamp, not a stream.** Starting the timer writes the
+  moment it started and nothing more; every device derives the same countdown
+  from that, so a running session costs one write instead of one a second. Only
+  pausing, running out and the early-start ask write again.
 
 The board posts JSON as `text/plain` on purpose: that keeps it a CORS *simple
 request*, and Apps Script web apps cannot answer the preflight `OPTIONS` that an
@@ -96,7 +106,13 @@ One tab, one row per record, `record_type` in column A.
 | `config` | `id` | `value` — `kid_name`, `parent_pin`, `base_minutes`, `start_time` (`HH:MM`), `cap_minutes`, `coop_bonus_minutes` |
 | `chore` | `id` | `name`, `detail`, `icon`, `minutes`, `mastery_minutes`, `sort` |
 | `coop_state` | `coop` | `date` (last night locked), `streak_nights` |
+| `play_state` | `play_<date>` | `date`, `value` (seconds of game time used), `mode` (`playing`/`idle`), `completed_at` (when the running session began), `status` (`` /`requested`/`approved` — the early-start ask), `sent_at`, `approved_at` |
 | `activity_log` | `<date>_<chore_id>` | `date`, `chore_id`, `mode` (`hour`/`mastery`), `status` (`done`→`sent`→`approved`), `minutes`, `completed_at`, `sent_at`, `approved_at` |
+
+`play_state` reuses the existing columns rather than growing the sheet, which is
+why its seconds live in `value` and its session start in `completed_at`. It is
+stored in whole seconds on purpose: rounding to minutes on every pause would
+bleed away a few seconds each time the controller went down.
 
 `icon` is one of `dish`, `shovel`, `book`, `pencil`, `calc`, `zap`. The
 `chicken-coop` chore row is the board's own nightly card, not a draggable chore —
@@ -105,7 +121,7 @@ its payout comes from `coop_bonus_minutes`.
 ## Web app API
 
 ```
-GET  ?action=state[&date=YYYY-MM-DD]   -> {ok, date, timezone, config, chores, coop, activity}
+GET  ?action=state[&date=YYYY-MM-DD]   -> {ok, date, timezone, config, chores, coop, play, activity}
 GET  ?action=ping                      -> {ok, pong}
 POST {"ops":[ … ]}                     -> {ok, applied, results}
 ```
@@ -116,7 +132,8 @@ Ops, applied in order under a script lock:
 {t:'log',      date, choreId, mode, minutes, status, completedAt, sentAt, approvedAt}
 {t:'unlog',    date, choreId}
 {t:'coop',     date, streak}
-{t:'clearDay', date}
+{t:'play',     date, usedSec, running, runStartedAt, early, requestedAt, approvedAt}
+{t:'clearDay', date}   // drops the day's activity_log *and* play_state rows
 {t:'settings', config:{…}, chores:[{id, name, detail, icon, minutes, mastery_minutes, sort}]}
 ```
 

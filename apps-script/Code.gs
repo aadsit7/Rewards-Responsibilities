@@ -19,6 +19,7 @@
  *   {t:'unlog',    date, choreId}
  *   {t:'coop',     date, streak}
  *   {t:'clearDay', date}
+ *   {t:'play',     date, usedSec, running, runStartedAt, early, requestedAt, approvedAt}
  *   {t:'settings', config:{...}, chores:[{id, name, detail, icon, minutes, mastery_minutes, sort}]}
  *
  * Every op is an upsert or a delete keyed on the row's identity, so a retry
@@ -38,6 +39,19 @@ var COOP_CHORE_ID = 'chicken-coop';
 var CONFIG_KEYS = ['kid_name', 'parent_pin', 'base_minutes', 'start_time',
   'cap_minutes', 'coop_bonus_minutes'];
 var STATUSES = ['done', 'sent', 'approved'];
+
+/**
+ * One play_state row per day holds the game-time clock. It reuses the existing
+ * columns rather than growing the sheet:
+ *   value        seconds of game time used today (whole seconds, no rounding
+ *                to minutes — a pause every few minutes would bleed away)
+ *   mode         'playing' while a session is running, 'idle' otherwise
+ *   completed_at when the running session started, to the second
+ *   status       '' | 'requested' | 'approved' — the early-start ask
+ *   sent_at      when early start was asked for
+ *   approved_at  when a parent granted it
+ */
+var EARLY_STATES = ['requested', 'approved'];
 
 // ── Entry points ────────────────────────────────────────────────────────────
 
@@ -81,6 +95,7 @@ function readState(dateStr) {
   var today = dateStr ? reqDate(dateStr) : Utilities.formatDate(new Date(), b.tz, 'yyyy-MM-dd');
   var config = {}, chores = [], activity = [];
   var coop = { date: '', streak_nights: 0 };
+  var play = blankPlay();
 
   readRows(b.sh).forEach(function (r) {
     var type = String(r.record_type || '').trim();
@@ -97,6 +112,17 @@ function readState(dateStr) {
       });
     } else if (type === 'coop_state') {
       coop = { date: normDate(r.date, b.tz), streak_nights: numOr(r.streak_nights, 0) };
+    } else if (type === 'play_state') {
+      if (normDate(r.date, b.tz) !== today) return;
+      play = {
+        date: today,
+        used_seconds: Math.max(0, numOr(r.value, 0)),
+        running: String(r.mode || '').trim() === 'playing',
+        run_started_at: normStamp(r.completed_at, b.tz),
+        early: EARLY_STATES.indexOf(String(r.status || '').trim()) >= 0 ? String(r.status).trim() : '',
+        requested_at: normStamp(r.sent_at, b.tz),
+        approved_at: normStamp(r.approved_at, b.tz)
+      };
     } else if (type === 'activity_log') {
       if (normDate(r.date, b.tz) !== today) return;
       activity.push({
@@ -111,7 +137,17 @@ function readState(dateStr) {
   });
 
   chores.sort(function (a, z) { return a.sort - z.sort; });
-  return { ok: true, date: today, timezone: b.tz, config: config, chores: chores, coop: coop, activity: activity };
+  return {
+    ok: true, date: today, timezone: b.tz, config: config, chores: chores,
+    coop: coop, play: play, activity: activity
+  };
+}
+
+function blankPlay() {
+  return {
+    date: '', used_seconds: 0, running: false, run_started_at: '',
+    early: '', requested_at: '', approved_at: ''
+  };
 }
 
 // ── Write ───────────────────────────────────────────────────────────────────
@@ -121,6 +157,7 @@ function applyOp(b, op) {
   if (t === 'log') return opLog(b, op);
   if (t === 'unlog') return opUnlog(b, op);
   if (t === 'coop') return opCoop(b, op);
+  if (t === 'play') return opPlay(b, op);
   if (t === 'clearDay') return opClearDay(b, op);
   if (t === 'settings') return opSettings(b, op);
   throw new Error('Unknown op: ' + t);
@@ -153,10 +190,32 @@ function opClearDay(b, op) {
   var date = reqDate(op.date);
   return {
     t: 'clearDay',
+    // The day's clock goes with the day's chores — otherwise a cleared board
+    // would still insist the game time had been spent.
     removed: deleteWhere(b, function (r) {
-      return isType(r, 'activity_log') && normDate(r.date, b.tz) === date;
+      return (isType(r, 'activity_log') || isType(r, 'play_state')) &&
+        normDate(r.date, b.tz) === date;
     })
   };
+}
+
+/** The whole clock in one upsert: a replay after a dropped push is a no-op. */
+function opPlay(b, op) {
+  var date = reqDate(op.date);
+  var early = EARLY_STATES.indexOf(String(op.early || '')) >= 0 ? String(op.early) : '';
+  var running = op.running === true || op.running === 'true';
+  upsert(b, function (r) {
+    return isType(r, 'play_state') && normDate(r.date, b.tz) === date;
+  }, {
+    record_type: 'play_state', id: 'play_' + date, date: date,
+    value: Math.max(0, Math.round(numOr(op.usedSec, 0))),
+    mode: running ? 'playing' : 'idle',
+    status: early,
+    completed_at: running ? String(op.runStartedAt || '') : '',
+    sent_at: String(op.requestedAt || ''),
+    approved_at: String(op.approvedAt || '')
+  });
+  return { t: 'play', id: 'play_' + date, running: running, early: early };
 }
 
 function opCoop(b, op) {

@@ -1146,9 +1146,9 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
 <header style="flex:none;display:flex;align-items:center;gap:10px;padding:calc(var(--safe-top,0px) + 10px) 16px 10px;background:var(--mobile-bar-bg,rgba(255,255,255,.86));backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--border-subtle);z-index:5">
   <x-import component-from-global-scope="AdsitDesignSystem_ab046a.Avatar" label="{{kidInitial}}" tone="brand" size="sm" hint-size="32px,32px"></x-import>
   <div style="flex:1;min-width:0;font:700 16px 'Poppins',sans-serif;letter-spacing:-0.02em">Chore board</div>
-  <button sc-camel-on-click="{{goApprovals}}" style="display:flex;align-items:center;gap:6px;border:none;cursor:pointer;background:var(--surface-accent-soft);color:var(--text-accent);border-radius:999px;padding:7px 12px;font:700 13px 'Poppins',sans-serif" style-active="transform:scale(.95)">
+  <button sc-camel-on-click="{{goClock}}" aria-label="Game time clock" style="display:flex;align-items:center;gap:6px;border:none;cursor:pointer;background:{{chipBg}};color:{{chipFg}};border-radius:999px;padding:7px 12px;font:700 13px 'Poppins',sans-serif;font-variant-numeric:tabular-nums" style-active="transform:scale(.95)">
     <svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"></path></svg>
-    <span>{{timeShort}}</span>
+    <span>{{clockChip}}</span>
   </button>
 </header>
 
@@ -1175,6 +1175,9 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
     </sc-if>
     <sc-if value="{{atCap}}" hint-placeholder-val="{{false}}">
       <div style="font:600 12px 'Figtree',sans-serif;color:var(--green-600);margin-top:9px">{{capNote}}</div>
+    </sc-if>
+    <sc-if value="{{usedOn}}" hint-placeholder-val="{{false}}">
+      <div style="font:600 12px 'Figtree',sans-serif;color:var(--text-secondary);margin-top:9px">{{usedText}}</div>
     </sc-if>
   </div>
 
@@ -1292,6 +1295,72 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
 </div>
 </sc-if>
 
+<sc-if value="{{tabClock}}" hint-placeholder-val="{{false}}">
+<div data-screen-label="Clock">
+  <h1 style="margin:0;font:800 21px/1.15 'Poppins',sans-serif;letter-spacing:-0.02em">Game time</h1>
+  <p style="margin:5px 0 0;font:500 13.5px 'Figtree',sans-serif;color:var(--text-secondary);text-wrap:pretty">{{clkLede}}</p>
+
+  <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:20px;padding:16px;margin-top:14px">
+    <div style="display:flex;align-items:center;gap:11px">
+      <div style="flex:none;width:40px;height:40px;border-radius:12px;background:{{clkTileBg}};color:{{clkTileFg}};display:flex;align-items:center;justify-content:center">
+        <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{clkIconD}}"></path></svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font:700 10.5px 'Figtree',sans-serif;letter-spacing:.09em;color:var(--text-tertiary)">{{clkEyebrow}}</div>
+        <div style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-secondary);margin-top:2px;text-wrap:pretty">{{clkNote}}</div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:16px">
+      <div style="font:800 46px/1 'Poppins',sans-serif;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;color:{{clkBigTint}}">{{clkBig}}</div>
+      <div style="font:600 12.5px 'Figtree',sans-serif;color:var(--text-tertiary);margin-top:7px">{{clkCaption}}</div>
+    </div>
+    <div style="height:8px;border-radius:999px;background:var(--gray-150);overflow:hidden;margin-top:14px"><div style="height:100%;border-radius:999px;background:{{clkBarTint}};width:{{clkPct}}%;transition:width .6s linear"></div></div>
+
+    <sc-if value="{{clkCanToggle}}" hint-placeholder-val="{{true}}">
+      <button sc-camel-on-click="{{playToggle}}" style="margin-top:14px;width:100%;height:50px;border:none;border-radius:14px;background:{{playBtnBg}};color:#fff;font:700 15.5px 'Figtree',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer" style-active="transform:scale(.985)">
+        <svg width="17" height="17" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{playBtnIcon}}"></path></svg>
+        <span>{{playBtnLabel}}</span>
+      </button>
+    </sc-if>
+
+    <sc-if value="{{clkAskEarly}}" hint-placeholder-val="{{false}}">
+      <button sc-camel-on-click="{{askEarly}}" style="margin-top:14px;width:100%;height:48px;border:1px solid var(--blue-100);border-radius:14px;background:var(--surface-accent-soft);color:var(--text-accent);font:700 14.5px 'Figtree',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer" style-active="transform:scale(.985)">
+        <svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 19.5v-15a.5.5 0 0 1 .8-.4l10 7.5a.5.5 0 0 1 0 .8l-10 7.5a.5.5 0 0 1-.8-.4zM1 19.5v-15a.5.5 0 0 1 .8-.4l10 7.5a.5.5 0 0 1 0 .8l-10 7.5a.5.5 0 0 1-.8-.4z"></path></svg>
+        <span>Ask to start early</span>
+      </button>
+    </sc-if>
+    <sc-if value="{{clkEarlyWaiting}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:14px;background:var(--warning-soft);color:var(--amber-600)">
+        <svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"></path></svg>
+        <span style="font:700 13.5px 'Figtree',sans-serif">Waiting on a parent — it is in Approvals</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{clkEarlyOk}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top:12px;font:600 12px 'Figtree',sans-serif;color:var(--green-600);text-align:center">{{clkEarlyOkText}}</div>
+    </sc-if>
+    <sc-if value="{{clkOut}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top:14px;font:500 12.5px 'Figtree',sans-serif;color:var(--text-secondary);text-align:center;text-wrap:pretty">{{clkOutText}}</div>
+    </sc-if>
+  </div>
+
+  <h2 style="margin:22px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Where today's time comes from</h2>
+  <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
+    <sc-for list="{{clkLines}}" as="l" hint-placeholder-count="3">
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:{{l.bt}}">
+        <span style="flex:1;font:600 14px 'Figtree',sans-serif;color:var(--text-primary)">{{l.label}}</span>
+        <span style="flex:none;font:700 13px 'Poppins',sans-serif;color:var(--text-secondary);font-variant-numeric:tabular-nums">{{l.val}}</span>
+      </div>
+    </sc-for>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--border-subtle);background:var(--surface-sunken)">
+      <span style="flex:1;font:700 14.5px 'Figtree',sans-serif">Left to play</span>
+      <span style="flex:none;font:800 15px 'Poppins',sans-serif;color:{{clkBigTint}};font-variant-numeric:tabular-nums">{{clkLeftLabel}}</span>
+    </div>
+  </div>
+  <p style="margin:10px 2px 0;font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary);text-wrap:pretty">The timer only runs while you tell it to, so minutes you do not use stay banked until bedtime. Everything resets tomorrow.</p>
+</div>
+</sc-if>
+
 <sc-if value="{{tabApprovals}}" hint-placeholder-val="{{false}}">
 <div data-screen-label="Approvals">
   <h1 style="margin:0;font:800 21px/1.15 'Poppins',sans-serif;letter-spacing:-0.02em">Approvals</h1>
@@ -1299,6 +1368,24 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
 
   <div>
       <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Waiting for approval</h2>
+      <sc-if value="{{earlyPending}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;align-items:center;gap:10px;background:var(--surface-card);border:1px solid var(--blue-100);border-radius:16px;padding:11px 12px;margin-bottom:10px">
+          <div style="flex:none;width:36px;height:36px;border-radius:10px;background:var(--surface-accent-soft);color:var(--text-accent);display:flex;align-items:center;justify-content:center">
+            <svg width="17" height="17" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 19.5v-15a.5.5 0 0 1 .8-.4l10 7.5a.5.5 0 0 1 0 .8l-10 7.5a.5.5 0 0 1-.8-.4zM1 19.5v-15a.5.5 0 0 1 .8-.4l10 7.5a.5.5 0 0 1 0 .8l-10 7.5a.5.5 0 0 1-.8-.4z"></path></svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font:600 14.5px 'Figtree',sans-serif">Start game time early</div>
+            <div style="font:500 12px 'Figtree',sans-serif;color:var(--text-tertiary);text-wrap:pretty">{{earlyMeta}}</div>
+          </div>
+          <button sc-camel-on-click="{{denyEarly}}" aria-label="Not yet" style="flex:none;width:34px;height:34px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--surface-card);color:var(--gray-400);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)">
+            <svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+          <button sc-camel-on-click="{{askApproveEarly}}" style="flex:none;display:flex;align-items:center;gap:6px;border:none;cursor:pointer;background:var(--accent);color:#fff;border-radius:999px;padding:8px 13px;font:700 12.5px 'Figtree',sans-serif" style-active="background:var(--accent-press);transform:scale(.96)">
+            <svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+            <span>Open now</span>
+          </button>
+        </div>
+      </sc-if>
       <sc-if value="{{hasPendingRows}}" hint-placeholder-val="{{false}}">
         <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
           <sc-for list="{{pendingRows}}" as="r" hint-placeholder-count="2">
@@ -1506,6 +1593,13 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
     <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
     <span>Today</span>
   </button>
+  <button data-tab="clock" sc-camel-on-click="{{tabTap}}" style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{clockTint}};font:600 10.5px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
+    <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"></path></svg>
+    <span>Clock</span>
+    <sc-if value="{{clockDot}}" hint-placeholder-val="{{false}}">
+      <span style="position:absolute;top:6px;right:calc(50% - 20px);width:8px;height:8px;border-radius:999px;background:var(--brand)"></span>
+    </sc-if>
+  </button>
   <button data-tab="approvals" sc-camel-on-click="{{tabTap}}" style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{apprTint}};font:600 10.5px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
     <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
     <span>Approvals</span>
@@ -1570,15 +1664,21 @@ const LS_API = 'adsit-chore-board-api';
 const POLL_MS = 45000;   // pick up another device's approvals while visible
 const RETRY_MS = 30000;  // re-try a failed push
 const OUTBOX_MAX = 250;
+const TICK_MS = 1000;    // the Clock tab counts in seconds
+const IDLE_TICK_MS = 30000;  // …everywhere else the header pill is enough
+const LOW_SEC = 900;     // last 15 minutes turn the countdown amber
+// The early-start ask rides the same password prompt as a chore approval, so
+// it needs a key that can never collide with a chore id.
+const EARLY_KEY = '__early-start';
 const SYNC_LABEL = { idle: 'Not synced yet', syncing: 'Syncing…', ok: 'Connected', error: 'Sync problem', off: 'Not connected' };
 const SYNC_TINT = { idle: 'var(--gray-400)', syncing: 'var(--blue-500)', ok: 'var(--success)', error: 'var(--danger)', off: 'var(--gray-400)' };
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'today', settings: this.defaults(), today: this.dstr(new Date()), doneToday: [], doneMeta: {}, coop: { lastDate: '', streak: 0 }, dragId: null, dragX: 0, dragY: 0, overZone: false, mastery: null, floater: null, unlocked: { approvals: false, settings: false }, pinVal: '', pinErr: false, pinAsk: null, sheetUrl: SHEET_API, sync: { status: 'idle', msg: 'Not synced yet' }, queued: 0 };
+    this.state = { tab: 'today', settings: this.defaults(), today: this.dstr(new Date()), doneToday: [], doneMeta: {}, coop: { lastDate: '', streak: 0 }, play: this.blankPlay(), now: Date.now(), dragId: null, dragX: 0, dragY: 0, overZone: false, mastery: null, floater: null, unlocked: { approvals: false, settings: false }, pinVal: '', pinErr: false, pinAsk: null, sheetUrl: SHEET_API, sync: { status: 'idle', msg: 'Not synced yet' }, queued: 0 };
     this._drag = null; this._ghost = null; this._zone = null; this._zoneRect = null;
-    this._seq = 0;
+    this._seq = 0; this._lastTick = 0;
   }
   defaults() {
     return { kidName: '', pin: '1717', baseMin: 120, startMin: 960, capMin: 240, coopBonus: 0, chores: [
@@ -1601,6 +1701,7 @@ class Component extends DCLogic {
     document.addEventListener('visibilitychange', this._onWake);
     window.addEventListener('online', this._onWake);
     this._pollT = setInterval(this._onWake, POLL_MS);
+    this._tickT = setInterval(this.tick, TICK_MS);
     if (url) this.setState({ sheetUrl: url }, () => this.doSync(true));
     else this.doSync(true);
   }
@@ -1613,15 +1714,18 @@ class Component extends DCLogic {
       const roll = s.today !== today;
       const coop = s.coop || { lastDate: '', streak: 0 };
       if (coop.lastDate !== today && coop.lastDate !== yest) coop.streak = 0;
-      this.setState({ settings, today, doneToday: roll ? [] : (s.doneToday || []), doneMeta: roll ? {} : (s.doneMeta || {}), coop });
+      // A session left running is not cancelled by closing the app — the board
+      // is not the game, and the controller was still warm.
+      const play = roll ? this.blankPlay() : { ...this.blankPlay(), ...(s.play || {}) };
+      this.setState({ settings, today, doneToday: roll ? [] : (s.doneToday || []), doneMeta: roll ? {} : (s.doneMeta || {}), coop, play });
     } catch (e) {}
   }
   componentWillUnmount() {
     clearTimeout(this._ft); clearTimeout(this._flushT); clearTimeout(this._retryT); clearTimeout(this._cfgT);
-    clearInterval(this._pollT);
+    clearInterval(this._pollT); clearInterval(this._tickT);
     if (this._onWake) { document.removeEventListener('visibilitychange', this._onWake); window.removeEventListener('online', this._onWake); }
   }
-  save() { const s = this.state; try { localStorage.setItem(LS_STATE, JSON.stringify({ settings: s.settings, today: s.today, doneToday: s.doneToday, doneMeta: s.doneMeta, coop: s.coop })); } catch (e) {} }
+  save() { const s = this.state; try { localStorage.setItem(LS_STATE, JSON.stringify({ settings: s.settings, today: s.today, doneToday: s.doneToday, doneMeta: s.doneMeta, coop: s.coop, play: s.play })); } catch (e) {} }
   set2(up) { this.setState(up, () => this.save()); }
 
   // ── Sheet: outbox ─────────────────────────────────────────────────────
@@ -1744,11 +1848,27 @@ class Component extends DCLogic {
     const coop = { lastDate: String(rc.date || ''), streak: this.num(rc.streak_nights, 0) };
     if (coop.lastDate !== today && coop.lastDate !== yest) coop.streak = 0;
     this._pulled = true;
-    this.set2({ settings, today, doneToday, doneMeta, coop });
+    this.set2({ settings, today, doneToday, doneMeta, coop, play: this.readPlay(d.play, today) });
+  }
+  readPlay(rp, today) {
+    rp = rp || {};
+    if (String(rp.date || '') !== today) return this.blankPlay();
+    // 'playing' with no readable start would count from the epoch — treat a
+    // half-written row as a paused one rather than burning the whole day.
+    const runStart = rp.running ? this.stamp(rp.run_started_at, 0) : 0;
+    return {
+      used: Math.max(0, this.num(rp.used_seconds, 0)),
+      runStart: runStart > 0 ? Math.min(runStart, Date.now()) : 0,
+      early: rp.early === 'requested' || rp.early === 'approved' ? rp.early : '',
+      reqTs: this.stamp(rp.requested_at, 0),
+      apprTs: this.stamp(rp.approved_at, 0),
+    };
   }
 
   // ── Sheet: writing state out ──────────────────────────────────────────
   iso(ts) { const d = new Date(ts); const p = n => (n < 10 ? '0' : '') + n; return this.dstr(d) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  // The clock needs the seconds a chore log can round away.
+  isoSec(ts) { const d = new Date(ts); const p = n => (n < 10 ? '0' : '') + n; return this.iso(ts) + ':' + p(d.getSeconds()); }
   logOp(uid, m) {
     this.queue({ t: 'log', date: this.state.today, choreId: uid, mode: m.mode, minutes: m.pts, status: m.status,
       completedAt: this.iso(m.ts), sentAt: m.sentTs ? this.iso(m.sentTs) : '', approvedAt: m.apprTs ? this.iso(m.apprTs) : '' });
@@ -1778,6 +1898,88 @@ class Component extends DCLogic {
   pendingMin() { const s = this.state; let m = 0; for (const uid of s.doneToday) { const x = s.doneMeta[uid]; if (x && x.status === 'sent') m += x.pts; } return m; }
   coopIsDone() { return this.state.coop.lastDate === this.state.today; }
   poof(text) { clearTimeout(this._ft); this.setState({ floater: { id: Date.now(), text } }); this._ft = setTimeout(() => this.setState({ floater: null }), 1100); }
+
+  // ── The clock ─────────────────────────────────────────────────────────
+  // The day's minutes are an allowance, not a window: they only burn while
+  // the timer is running, so time banked at four o'clock is still there after
+  // dinner. A running session is stored as the wall-clock moment it began,
+  // which is what lets a parent's phone show the same countdown as the kid's
+  // without either of them streaming ticks into the sheet.
+  blankPlay() { return { used: 0, runStart: 0, early: '', reqTs: 0, apprTs: 0 }; }
+  nowSec() { const d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); }
+  allowSec() { const s = this.state.settings; return Math.max(0, Math.min(s.baseMin + this.approvedMin(), s.capMin)) * 60; }
+  spentSec(now) { const p = this.state.play; return p.used + (p.runStart ? Math.max(0, ((now || Date.now()) - p.runStart) / 1000) : 0); }
+  leftSec(now) { return Math.max(0, this.allowSec() - this.spentSec(now)); }
+  playOpen() { return this.state.play.early === 'approved' || this.nowSec() >= this.state.settings.startMin * 60; }
+  untilSec() { return Math.max(0, this.state.settings.startMin * 60 - this.nowSec()); }
+  cd(sec) { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), r = sec % 60; const p = n => (n < 10 ? '0' : '') + n; return h ? h + ':' + p(m) + ':' + p(r) : m + ':' + p(r); }
+  // One op carries the whole row, so a superseded push loses nothing.
+  queuePlay(p) {
+    this.queue({ t: 'play', date: this.state.today, usedSec: Math.round(p.used), running: !!p.runStart,
+      runStartedAt: p.runStart ? this.isoSec(p.runStart) : '', early: p.early || '',
+      requestedAt: p.reqTs ? this.isoSec(p.reqTs) : '', approvedAt: p.apprTs ? this.isoSec(p.apprTs) : '' });
+  }
+  startPlay() {
+    const p = this.state.play;
+    if (p.runStart || !this.playOpen() || this.leftSec() <= 0) return;
+    const play = { ...p, runStart: Date.now() };
+    this.set2({ play }); this.queuePlay(play);
+    this.poof(this.fmt(this.leftSec() / 60) + ' — go play');
+  }
+  stopPlay(quiet) {
+    const p = this.state.play; if (!p.runStart) return;
+    const used = Math.min(this.allowSec(), p.used + Math.max(0, (Date.now() - p.runStart) / 1000));
+    const play = { ...p, used: Math.round(used), runStart: 0 };
+    this.set2({ play }); this.queuePlay(play);
+    if (quiet !== true) this.poof('Paused · ' + this.fmt(Math.max(0, this.allowSec() - used) / 60) + ' left');
+  }
+  playToggle = () => { if (this.state.play.runStart) this.stopPlay(); else this.startPlay(); }
+  // Asking to start early goes through Approvals like everything else a
+  // parent has to sign off on.
+  askEarly = () => {
+    const p = this.state.play;
+    if (this.playOpen() || p.early === 'requested') return;
+    const play = { ...p, early: 'requested', reqTs: Date.now() };
+    this.set2({ play }); this.queuePlay(play);
+    this.poof('Asked a parent');
+  }
+  askApproveEarly = () => {
+    if (this.state.play.early !== 'requested') return;
+    if (this.state.unlocked.approvals) { this.approveEarly(); return; }
+    this.setState({ pinAsk: EARLY_KEY, pinVal: '', pinErr: false });
+  }
+  approveEarly() {
+    const p = this.state.play; if (p.early !== 'requested') return;
+    const play = { ...p, early: 'approved', apprTs: Date.now() };
+    this.set2({ play }); this.queuePlay(play);
+    this.poof('Play unlocked early');
+  }
+  denyEarly = () => {
+    const p = this.state.play; if (p.early !== 'requested') return;
+    const play = { ...p, early: '', reqTs: 0 };
+    this.set2({ play }); this.queuePlay(play);
+    this.poof('Not yet — ' + this.clock(this.state.settings.startMin));
+  }
+  // One heartbeat drives the countdown, the day rollover and the auto-stop.
+  // It only runs at full speed where a second actually shows.
+  tick = () => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    const now = Date.now();
+    const day = this.dstr(new Date(now));
+    if (day !== this.state.today) { this.rollDay(day); return; }
+    const running = !!this.state.play.runStart;
+    if (!(running || this.state.tab === 'clock') && now - this._lastTick < IDLE_TICK_MS) return;
+    this._lastTick = now;
+    if (running && this.leftSec(now) <= 0) { this.stopPlay(true); this.poof('Time is up for today'); return; }
+    this.setState({ now });
+  }
+  // Midnight with the app still open: yesterday's allowance must not keep
+  // burning, and the sheet has the new day's rows.
+  rollDay(day) {
+    this._lastTick = 0;
+    this.set2({ today: day, doneToday: [], doneMeta: {}, play: this.blankPlay(), now: Date.now() });
+    this.doSync(true);
+  }
   finishChore(uid, mode) {
     const c = this.state.settings.chores.find(x => x.uid === uid);
     if (!c || this.state.doneToday.includes(uid)) { this.setState({ dragId: null, overZone: false, mastery: null }); return; }
@@ -1813,7 +2015,7 @@ class Component extends DCLogic {
     const uid = this.state.pinAsk; if (!uid) return;
     if (this.state.pinVal !== this.state.settings.pin) { this.setState({ pinErr: true, pinVal: '' }); return; }
     this.setState(st => ({ pinAsk: null, pinVal: '', pinErr: false, unlocked: { ...st.unlocked, approvals: true } }));
-    this.approve(uid);
+    if (uid === EARLY_KEY) this.approveEarly(); else this.approve(uid);
   }
   approve(uid) {
     const m = this.state.doneMeta[uid]; if (!m || m.status !== 'sent') return;
@@ -1839,8 +2041,8 @@ class Component extends DCLogic {
   }
   // Leaving a guarded tab re-locks it, so a walk-away does not leave the
   // password standing open.
-  tabTap = (e) => { const t = e.currentTarget.dataset.tab; this.setState(st => ({ tab: t, pinAsk: null, pinVal: '', pinErr: false, unlocked: { ...st.unlocked, [t === 'approvals' ? 'approvals' : t === 'settings' ? 'settings' : '_']: false } })); }
-  goApprovals = () => this.setState(st => ({ tab: 'approvals', pinAsk: null, pinVal: '', pinErr: false, unlocked: { ...st.unlocked, approvals: false } }));
+  tabTap = (e) => { const t = e.currentTarget.dataset.tab; this.setState(st => ({ tab: t, now: Date.now(), pinAsk: null, pinVal: '', pinErr: false, unlocked: { ...st.unlocked, [t === 'approvals' ? 'approvals' : t === 'settings' ? 'settings' : '_']: false } })); }
+  goClock = () => this.setState({ tab: 'clock', now: Date.now(), pinAsk: null, pinVal: '', pinErr: false });
   pinChange = (e) => this.setState({ pinVal: e.target.value, pinErr: false });
   pinKey = (e) => { if (e.key === 'Enter') this.unlock(); }
   unlock = () => {
@@ -1910,7 +2112,8 @@ class Component extends DCLogic {
     this.set3(s => ({ settings: { ...s.settings, chores: s.settings.chores.map(c => c.uid === ds.id ? { ...c, [ds.field]: Math.min(ds.field === 'pts' ? 120 : 180, Math.max(5, (c[ds.field] || 0) + d * 5)) } : c) } }));
   }
   clearToday = () => {
-    this.set2({ doneToday: [], doneMeta: {} });
+    // clearDay drops the play_state row too, so the local clock resets with it.
+    this.set2({ doneToday: [], doneMeta: {}, play: this.blankPlay() });
     this.queue({ t: 'clearDay', date: this.state.today });
   }
   renderVals() {
@@ -1946,16 +2149,52 @@ class Component extends DCLogic {
     const earnedSent = s.doneToday.reduce((a, u) => a + ((s.doneMeta[u] || {}).pts || 0), 0);
     const choreSum = s.settings.chores.reduce((a, c) => a + c.pts, 0);
     const setLocked = !s.unlocked.settings;
-    const pinAskC = s.pinAsk ? s.settings.chores.find(x => x.uid === s.pinAsk) : null;
+    const pinAskC = s.pinAsk && s.pinAsk !== EARLY_KEY ? s.settings.chores.find(x => x.uid === s.pinAsk) : null;
+    const earlyAsk = s.pinAsk === EARLY_KEY;
+
+    // ── Clock ───────────────────────────────────────────────────────────
+    const nowMs = s.now || Date.now();
+    const allowSec = todayMin * 60;
+    const spent = Math.min(allowSec, this.spentSec(nowMs));
+    const left = Math.max(0, allowSec - spent);
+    const open = this.playOpen();
+    const running = !!s.play.runStart;
+    const until = this.untilSec();
+    const clkOut = open && left <= 0;
+    const low = left > 0 && left <= LOW_SEC;
+    const startAt = this.clock(s.settings.startMin);
+    // An ask nobody got to before four o'clock answers itself — it stops
+    // counting as pending rather than sitting in Approvals all evening.
+    const earlyWaiting = s.play.early === 'requested' && !open;
+    const clkTint = clkOut ? 'var(--danger)' : low ? 'var(--amber-600)' : running ? 'var(--accent)' : open ? 'var(--brand)' : 'var(--gray-600)';
+    const eyebrow = running ? 'PLAYING NOW' : clkOut ? 'ALL USED UP' : open ? 'READY TO PLAY' : 'UNLOCKS AT ' + startAt;
+    const caption = running ? 'left · started ' + this.tstr(s.play.runStart)
+      : clkOut ? 'no game time left today'
+      : open ? 'of game time ready to use'
+      : 'until game time opens';
+    const note = running ? this.fmt(spent / 60) + ' played so far'
+      : clkOut ? 'Finish another chore to earn more'
+      : !allowSec ? 'Nothing earned yet — start with a chore'
+      : open ? (spent > 0 ? this.fmt(spent / 60) + ' played · start it again when you play' : 'Start the timer when you pick up the controller')
+      : this.fmt(todayMin) + ' is banked and waiting';
+    const clkLines = [];
+    clkLines.push({ label: 'Free time every day', val: '+' + this.short(base) });
+    clkLines.push({ label: 'Approved chores', val: '+' + this.short(appr - (coopDone ? s.settings.coopBonus : 0)) });
+    if (coopDone && s.settings.coopBonus) clkLines.push({ label: 'Coop bonus', val: '+' + this.short(s.settings.coopBonus) });
+    if (atCap) clkLines.push({ label: 'Daily max', val: this.short(cap) });
+    if (spent > 0) clkLines.push({ label: 'Played so far', val: '−' + this.short(spent / 60) });
+    clkLines.forEach((l, i) => { l.bt = i ? '1px solid var(--gray-100)' : 'none'; });
+
     return {
-      tabToday: s.tab === 'today', tabApprovals: s.tab === 'approvals', tabSettings: s.tab === 'settings', tabTap: this.tabTap, goApprovals: this.goApprovals,
-      todayTint: s.tab === 'today' ? 'var(--blue-600)' : 'var(--gray-500)', apprTint: s.tab === 'approvals' ? 'var(--blue-600)' : 'var(--gray-500)', settingsTint: s.tab === 'settings' ? 'var(--blue-600)' : 'var(--gray-500)',
+      tabToday: s.tab === 'today', tabClock: s.tab === 'clock', tabApprovals: s.tab === 'approvals', tabSettings: s.tab === 'settings', tabTap: this.tabTap, goClock: this.goClock,
+      todayTint: s.tab === 'today' ? 'var(--blue-600)' : 'var(--gray-500)', clockTint: s.tab === 'clock' ? 'var(--blue-600)' : 'var(--gray-500)', apprTint: s.tab === 'approvals' ? 'var(--blue-600)' : 'var(--gray-500)', settingsTint: s.tab === 'settings' ? 'var(--blue-600)' : 'var(--gray-500)',
       kidInitial: kid[0].toUpperCase(),
       dateLabel: new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }),
       remainLabel: remain ? remain + ' left today' : 'everything done',
-      timeBig: this.fmt(todayMin), timeShort: this.short(todayMin), startLabel: this.clock(s.settings.startMin), capLabel: this.fmt(cap), baseLabel: this.fmt(base),
+      timeBig: this.fmt(todayMin), startLabel: startAt, capLabel: this.fmt(cap), baseLabel: this.fmt(base),
       screenPct: Math.round(100 * todayMin / Math.max(cap, 1)),
       pendingOn: pend > 0, pendingText: '+' + this.fmt(pend) + ' waiting for approval', atCap, capNote: 'Maxed out — ' + this.fmt(cap) + ' total',
+      usedOn: spent > 0, usedText: this.fmt(spent / 60) + ' played · ' + this.fmt(left / 60) + ' left' + (running ? ' · timer running' : ''),
       todo, todoEmpty: !todo.length, firstHint: !s.doneToday.length && todo.length > 0, hasDone: doneRows.length > 0, doneRows, earnedLabel: '+' + this.short(earnedSent),
       cardDown: this.cardDown, cardMove: this.cardMove, cardUp: this.cardUp, cardCancel: this.cardCancel, undoDone: this.undoDone, sendReq: this.sendReq,
       dragActive: !!s.dragId, dragX: s.dragX, dragY: s.dragY, dragName: dragC ? dragC.name : '', dragVal: dragC ? '+' + this.fmt(dragC.pts) : '', dragIconD: dragC ? (IC[dragC.icon] || '') : '',
@@ -1967,13 +2206,45 @@ class Component extends DCLogic {
       masteryOpen: !!s.mastery, masteryTitle: mc ? mc.name + ' — how did it go?' : '', chooseMode: this.chooseMode, closeMastery: this.closeMastery,
       mHourVal: mc ? '+' + this.fmt(mc.pts) + ' of game time' : '', mMastVal: mc ? '+' + this.fmt(mc.masteryPts || 0) + ' of game time' : '',
       floaterOn: !!s.floater, floaterText: s.floater ? s.floater.text : '',
-      hasPending: pendingRows.length > 0, pendingCount: pendingRows.length,
+      hasPending: pendingRows.length + (earlyWaiting ? 1 : 0) > 0,
+      pendingCount: pendingRows.length + (earlyWaiting ? 1 : 0),
+
+      // Clock tab
+      clockChip: open ? this.short(left / 60) : 'in ' + this.short(until / 60),
+      chipBg: running ? 'var(--surface-brand-soft)' : clkOut ? 'var(--danger-soft)' : 'var(--surface-accent-soft)',
+      chipFg: running ? 'var(--text-brand)' : clkOut ? 'var(--red-600)' : 'var(--text-accent)',
+      clockDot: running,
+      clkLede: running ? 'The timer is running — pause it whenever you stop.'
+        : clkOut ? 'Every minute of today is spent. Tomorrow starts fresh.'
+        : open ? 'Start the timer when you play. Pause it and the minutes keep.'
+        : 'Game time opens at ' + startAt + '. Minutes you earn today are waiting.',
+      clkBig: open ? this.cd(left) : this.cd(until),
+      clkEyebrow: eyebrow, clkCaption: caption, clkNote: note,
+      clkTileBg: running ? 'var(--surface-brand-soft)' : clkOut ? 'var(--danger-soft)' : open ? 'var(--surface-accent-soft)' : 'var(--gray-100)',
+      clkTileFg: running ? 'var(--brand)' : clkOut ? 'var(--danger)' : open ? 'var(--text-accent)' : 'var(--gray-500)',
+      clkIconD: running ? Component.ICONS.pad : open ? Component.ICONS.play : Component.ICONS.lock,
+      clkBigTint: clkTint, clkBarTint: clkTint,
+      clkPct: Math.round(100 * left / Math.max(allowSec, 1)),
+      clkCanToggle: open && (running || left > 0),
+      playToggle: this.playToggle,
+      playBtnLabel: running ? 'Pause the timer' : spent > 0 ? 'Start playing again' : 'Start playing',
+      playBtnBg: running ? 'var(--gray-800)' : 'var(--accent)',
+      playBtnIcon: running ? Component.ICONS.pause : Component.ICONS.play,
+      clkAskEarly: !open && !s.play.early, askEarly: this.askEarly,
+      clkEarlyWaiting: earlyWaiting,
+      clkEarlyOk: s.play.early === 'approved' && until > 0,
+      clkEarlyOkText: 'A parent opened game time early at ' + this.tstr(s.play.apprTs || nowMs) + '.',
+      clkOut, clkOutText: 'Drag a chore into the Done zone and send it — approved minutes land here straight away.',
+      clkLines, clkLeftLabel: this.fmt(left / 60),
       setLocked, setOpen: !setLocked,
       pinVal: s.pinVal, pinErr: s.pinErr, pinChange: this.pinChange, pinKey: this.pinKey, unlock: this.unlock,
       pinAskOpen: !!s.pinAsk, closePinAsk: this.closePinAsk, pinAskKey: this.pinAskKey, confirmPinAsk: this.confirmPinAsk,
-      pinAskTitle: pinAskC ? 'Approve ' + pinAskC.name + '?' : 'Approve this chore?',
-      pinAskAction: pinAskC ? 'Approve +' + this.short((s.doneMeta[s.pinAsk] || {}).pts || 0) : 'Approve',
-      pendingRows, hasPendingRows: pendingRows.length > 0, noPendingRows: !pendingRows.length, askApprove: this.askApprove, returnReq: this.returnReq,
+      pinAskTitle: earlyAsk ? 'Start game time early?' : pinAskC ? 'Approve ' + pinAskC.name + '?' : 'Approve this chore?',
+      pinAskAction: earlyAsk ? 'Open play now' : pinAskC ? 'Approve +' + this.short((s.doneMeta[s.pinAsk] || {}).pts || 0) : 'Approve',
+      pendingRows, hasPendingRows: pendingRows.length > 0, noPendingRows: !pendingRows.length && !earlyWaiting, askApprove: this.askApprove, returnReq: this.returnReq,
+      earlyPending: earlyWaiting,
+      earlyMeta: 'Asked ' + this.tstr(s.play.reqTs || nowMs) + ' · play would open now instead of ' + startAt,
+      askApproveEarly: this.askApproveEarly, denyEarly: this.denyEarly,
       approvedRows, hasApproved: approvedRows.length > 0,
       kidNameVal: s.settings.kidName, kidNamePh: this.props.kidName ?? 'Sawyer', nameChange: this.nameChange,
       pinSetVal: s.settings.pin, pinSetChange: this.pinSetChange,
@@ -1996,6 +2267,13 @@ Component.ICONS = {
   pencil: 'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4',
   calc: 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01',
   zap: 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z',
+  // Clock-tab furniture, not chore icons — a sheet row never names these.
+  clock: 'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+  lock: 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1z',
+  play: 'M6 3.5v17a.5.5 0 0 0 .77.42l13-8.5a.5.5 0 0 0 0-.84l-13-8.5A.5.5 0 0 0 6 3.5z',
+  pause: 'M10 4H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM17 4h-3a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z',
+  fast: 'M13 19.5v-15a.5.5 0 0 1 .8-.4l10 7.5a.5.5 0 0 1 0 .8l-10 7.5a.5.5 0 0 1-.8-.4zM1 19.5v-15a.5.5 0 0 1 .8-.4l10 7.5a.5.5 0 0 1 0 .8l-10 7.5a.5.5 0 0 1-.8-.4z',
+  pad: 'M6 11h4M8 9v4M15 12h.01M18 10h.01M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z',
 };
 </script>
 
