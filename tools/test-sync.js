@@ -230,6 +230,27 @@ const COOP_ID = 'chicken-coop';
 
 function tap(id) { return { currentTarget: { dataset: { id } } }; }
 const settle = () => new Promise(r => setTimeout(r, 1400));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/** N days before today, the way the board writes a date. */
+function dayAgo(n) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  return new Date(d.getTime() - n * 86400000).toLocaleDateString('en-CA');
+}
+
+/**
+ * A pointer event with only the parts the card handlers read. `grip` makes
+ * target.closest('[data-grip]') answer, which is how the dots skip the hold.
+ */
+function ptr(id, x, y, grip) {
+  return {
+    pointerType: 'touch', pointerId: 1, clientX: x, clientY: y, button: 0, cancelable: true,
+    currentTarget: { dataset: { id }, setPointerCapture() {} },
+    target: { closest: sel => (grip && sel === '[data-grip]' ? {} : null) },
+    preventDefault() {},
+  };
+}
 
 // ── Tests ───────────────────────────────────────────────────────────────────
 
@@ -357,7 +378,7 @@ async function main() {
     eq('...only for that day', state(other).play.used_seconds, 60);
   }
 
-  console.log('\nboard: a chore travels done -> sent -> approved into the sheet');
+  console.log('\nboard: a drop asks a parent in one motion');
   {
     const sheet = fixture();
     const be = loadBackend(sheet);
@@ -376,8 +397,13 @@ async function main() {
     c.finishChore('dishes', 'hour');
     await settle();
     let s = JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
-    eq('finish wrote a row', s.activity.map(a => [a.chore_id, a.status]), [['dishes', 'done']]);
+    eq('the drop alone reaches the sheet as a request', s.activity.map(a => [a.chore_id, a.status]), [['dishes', 'sent']]);
+    eq('...with no second tap needed', c.renderVals().pendingRows.map(r => r.uid), ['dishes']);
+    eq('...so Done today shows it waiting', c.renderVals().doneRows.map(r => [r.sendOn, r.waitOn]), [[false, true]]);
 
+    // A row a parent typed straight into the sheet as 'done' still has Send.
+    c.state.doneMeta = { dishes: { ...c.state.doneMeta.dishes, status: 'done' } };
+    eq('a row that arrives half-finished still offers Send', c.renderVals().doneRows[0].sendOn, true);
     c.sendReq(tap('dishes'));
     await settle();
     s = JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
@@ -788,6 +814,239 @@ async function main() {
     eq('yesterday\'s row is ignored', c.readPlay({ date: '2026-01-02', used_seconds: 9999 }, today).used, 0);
     eq('a start stamp in the future is clamped to now',
       c.readPlay({ date: today, running: true, run_started_at: today + 'T23:59:59', used_seconds: 0 }, today).runStart <= Date.now(), true);
+  }
+
+  console.log('\nbackend: a kid-added job keeps the name it was given');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const post = ops => JSON.parse(be.doPost({ postData: { contents: JSON.stringify({ ops }) } }).getContent());
+    const state = () => JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
+
+    const uid = 'x-abc';
+    post([{ t: 'log', date: today, choreId: uid, mode: 'hour', minutes: 15, status: 'todo', name: 'Wash the car', completedAt: today + 'T09:00' }]);
+    let a = state().activity[0];
+    eq('the row carries its own name', a.name, 'Wash the car');
+    eq('...and reads as not done yet', a.status, 'todo');
+
+    post([{ t: 'log', date: today, choreId: uid, mode: 'hour', minutes: 15, status: 'sent', completedAt: today + 'T09:00', sentAt: today + 'T10:30' }]);
+    a = state().activity[0];
+    eq('a later write with no name keeps the one it had', a.name, 'Wash the car');
+    eq('...and moves it along', a.status, 'sent');
+    eq('still one row', state().activity.length, 1);
+
+    post([{ t: 'log', date: today, choreId: 'dishes', mode: 'hour', minutes: 20, status: 'sent', completedAt: today + 'T11:00' }]);
+    eq('a plain chore leaves the name column empty', state().activity.filter(x => x.chore_id === 'dishes')[0].name, '');
+  }
+
+  console.log('\nbackend: history returns the window the Streaks tab counts');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const post = ops => JSON.parse(be.doPost({ postData: { contents: JSON.stringify({ ops }) } }).getContent());
+    [1, 2, 3].forEach(n => post([{ t: 'log', date: dayAgo(n), choreId: 'dishes', mode: 'hour', minutes: 20, status: 'approved', completedAt: dayAgo(n) + 'T17:00' }]));
+    post([{ t: 'log', date: dayAgo(120), choreId: 'dishes', mode: 'hour', minutes: 20, status: 'approved', completedAt: dayAgo(120) + 'T17:00' }]);
+    post([{ t: 'coop', date: today, streak: 4 }]);
+
+    const h = JSON.parse(be.doGet({ parameter: { action: 'history', days: '45' } }).getContent());
+    check('ok', h.ok === true, h.error);
+    eq('the window is what was asked for', h.days, 45);
+    eq('recent days are in', h.entries.map(e => e.date), [dayAgo(3), dayAgo(2), dayAgo(1)]);
+    eq('...and anything older is out', h.entries.length, 3);
+    eq('the coop count rides along', h.coop.streak_nights, 4);
+
+    const dflt = JSON.parse(be.doGet({ parameter: { action: 'history' } }).getContent());
+    eq('no days given falls back to the default window', dflt.days, 45);
+  }
+
+  console.log('\nboard: press and hold picks a chore up, a flick scrolls');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const c = new (loadBoard(be, []))({});
+    c.componentDidMount();
+    await settle();
+    const main = { style: { overflowY: 'auto' } };
+    c.setMain(main);
+    c.setZone({ getBoundingClientRect: () => ({ top: 600, bottom: 720, left: 14, right: 380 }) });
+
+    c.cardDown(ptr('dishes', 100, 200));
+    c.cardMove(ptr('dishes', 100, 260));
+    eq('a flick down the list lets go of the card', c.state.dragId, null);
+    eq('...and leaves the list scrolling', main.style.overflowY, 'auto');
+    await wait(320);
+    eq('...even after the hold would have fired', c.state.dragId, null);
+    c.cardUp();
+
+    c.cardDown(ptr('dishes', 100, 200));
+    await wait(320);
+    eq('holding still lifts the card', c.state.dragId, 'dishes');
+    eq('...and freezes the list under the finger', main.style.overflowY, 'hidden');
+    c.cardMove(ptr('dishes', 100, 660));
+    eq('dragging to the bottom lights the zone up', c.state.overZone, true);
+    eq('...and the zone names what is coming', c.renderVals().zoneSub, 'Dishes · +20 min');
+    c.cardUp();
+    eq('letting go asks a parent', c.state.doneMeta.dishes.status, 'sent');
+    eq('...and the list scrolls again', main.style.overflowY, 'auto');
+
+    // The grip dots promise a drag, so they do not wait.
+    c.cardDown(ptr('math', 100, 200, true));
+    c.cardMove(ptr('math', 100, 215));
+    eq('the grip skips the hold', c.state.dragId, 'math');
+    c.cardMove(ptr('math', 100, 660));
+    c.cardUp();
+    eq('a mastery chore asks which kind first', c.state.mastery, 'math');
+    eq('...and is not finished until it is answered', c.state.doneToday.includes('math'), false);
+    c.chooseMode({ currentTarget: { dataset: { mode: 'mastery' } } });
+    eq('choosing mastery pays the mastery rate', c.state.doneMeta.math.pts, 30);
+
+    c.cardDown(ptr('dishes', 100, 200));
+    c.cardCancel();
+    await wait(320);
+    eq('a cancelled press never lifts', c.state.dragId, null);
+    c.componentWillUnmount();
+  }
+
+  console.log('\nboard: the + button logs a job the kid thought of');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const c = new (loadBoard(be, []))({});
+    c.componentDidMount();
+    await settle();
+    const state = () => JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
+
+    c.openAdd();
+    c.addNameChange({ target: { value: '  Wash the car  ' } });
+    c.pickAddPts({ currentTarget: { dataset: { p: '20' } } });
+    c.submitAdd();
+    const uid = c.state.extras[0].uid;
+    eq('the job goes on the board', c.state.extras.map(x => x.name), ['Wash the car']);
+    eq('...trimmed', c.state.extras[0].pts, 20);
+    eq('...and not done yet', c.state.doneToday, []);
+    eq('the modal closes', c.state.addOpen, false);
+    await settle();
+    eq('the sheet holds it as a job to do', state().activity.map(a => [a.status, a.name, a.minutes]), [['todo', 'Wash the car', 20]]);
+
+    const v = c.renderVals();
+    eq('it sits in the to-do list with the chores', v.todo.map(t => t.uid).indexOf(uid) >= 0, true);
+    eq('...marked as the kid\'s own', v.todo.filter(t => t.uid === uid)[0].isExtra, true);
+    eq('...and nothing is waiting on a parent yet', v.pendingRows.length, 0);
+
+    c.finishChore(uid, 'hour');
+    await settle();
+    eq('dragging it down asks a parent', state().activity[0].status, 'sent');
+    eq('...and the sheet still knows what it was', state().activity[0].name, 'Wash the car');
+
+    const parent = new (loadBoard(be, []))({});   // separate localStorage
+    parent.componentDidMount();
+    await settle();
+    eq('the other phone sees a job it never heard of', parent.state.extras.map(x => x.name), ['Wash the car']);
+    eq('...as a request it can act on', parent.renderVals().pendingRows.length, 1);
+    parent.askApprove(tap(uid));
+    parent.pinChange({ target: { value: '1717' } });
+    parent.confirmPinAsk();
+    eq('a parent can approve it', parent.state.doneMeta[uid].status, 'approved');
+    eq('...and it pays like any chore', parent.approvedMin(), 20);
+    await settle();
+
+    // "I already did it" skips the board and goes straight to Approvals.
+    c.openAdd();
+    c.pickAddMode({ currentTarget: { dataset: { m: 'did' } } });
+    c.addNameChange({ target: { value: 'Swept the porch' } });
+    c.submitAdd();
+    const uid2 = c.state.extras[1].uid;
+    eq('an already-done job is sent straight off', c.state.doneMeta[uid2].status, 'sent');
+    eq('...at the default rate', c.state.doneMeta[uid2].pts, 15);
+
+    c.undoDone(tap(uid2));
+    eq('undo takes it out of Done', c.state.doneToday.indexOf(uid2), -1);
+    eq('...but keeps it on the board', c.state.extras.filter(x => x.uid === uid2).length, 1);
+    await settle();
+    eq('...and back to a job to do in the sheet', state().activity.filter(a => a.chore_id === uid2)[0].status, 'todo');
+
+    c.dropExtra(tap(uid2));
+    eq('the kid can take their own job back off', c.state.extras.filter(x => x.uid === uid2).length, 0);
+    await settle();
+    eq('...and it leaves the sheet with it', state().activity.filter(a => a.chore_id === uid2).length, 0);
+
+    c.openAdd();
+    c.addNameChange({ target: { value: '   ' } });
+    c.submitAdd();
+    eq('a blank job is refused', c.state.addOpen, true);
+    c.componentWillUnmount();
+    parent.componentWillUnmount();
+  }
+
+  console.log('\nboard: streaks count consecutive days');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const post = ops => JSON.parse(be.doPost({ postData: { contents: JSON.stringify({ ops }) } }).getContent());
+    // Three days running, a gap, then one more before it.
+    [1, 2, 3, 5].forEach(n => post([{ t: 'log', date: dayAgo(n), choreId: 'dishes', mode: 'hour', minutes: 20, status: 'approved', completedAt: dayAgo(n) + 'T17:00' }]));
+    post([{ t: 'log', date: dayAgo(1), choreId: 'math', mode: 'hour', minutes: 20, status: 'approved', completedAt: dayAgo(1) + 'T18:00' }]);
+
+    const c = new (loadBoard(be, []))({});
+    c.componentDidMount();
+    await settle();
+
+    eq('the window came back from the sheet', c.streakOf(c.liveHist(), 'dishes').cur, 3);
+    eq('...counting only up to the gap', c.streakOf(c.liveHist(), 'dishes').best, 3);
+    eq('a chore with one day has a streak of one', c.streakOf(c.liveHist(), 'math').cur, 1);
+    eq('a chore never done has none', c.streakOf(c.liveHist(), COOP_ID).cur, 0);
+
+    c.finishChore('dishes', 'hour');
+    eq('today extends it the moment it lands', c.streakOf(c.liveHist(), 'dishes').cur, 4);
+    let v = c.renderVals();
+    eq('the tab leads with the longest run going', [v.topName, v.topDays], ['Dishes', '4']);
+    eq('...and calls it a best', v.streakRows[0].bestLbl, 'best 4');
+    eq('...with a flame once it is worth one', v.streakRows[0].hot, true);
+    eq('a week of dots', v.weekDots.length, 7);
+    eq('...six of them behind today', v.weekDots[6].ring, '2px solid var(--gray-900)');
+    eq('seven day marks per row', [v.streakRows[0].d0, v.streakRows[0].d6].filter(Boolean).length, 2);
+
+    c.undoDone(tap('dishes'));
+    eq('taking today back does not break yesterday\'s run', c.streakOf(c.liveHist(), 'dishes').cur, 3);
+
+    c.finishChore('dishes', 'hour');
+    c.finishChore('math', 'hour');
+    // Yesterday had both chores too, so finishing both today makes it two.
+    eq('a day with every chore on it is perfect', c.perfectStreak(c.liveHist()), 2);
+    c.lockCoop();
+    eq('the coop keeps its own run', c.streakOf(c.liveHist(), '__coop').cur, 1);
+    v = c.renderVals();
+    eq('the coop is listed with the chores', v.streakRows.filter(r => r.uid === '__coop').length, 1);
+    eq('perfect days are counted on their own', v.perfectLbl, '2');
+    c.componentWillUnmount();
+  }
+
+  console.log('\nboard: streaks survive with no sheet to read');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const Component = loadBoard(be, []);
+    const c = new Component({});
+    c.componentDidMount();
+    await settle();
+    c.finishChore('dishes', 'hour');
+    await settle();
+    eq('today is remembered locally', c.streakOf(c.liveHist(), 'dishes').cur, 1);
+
+    // Same device tomorrow, with the sheet unreachable. The heartbeat has to
+    // stop first or it would notice the real clock and roll the day straight
+    // back — which is exactly what it is there to do.
+    clearInterval(c._tickT);
+    c.pull = () => Promise.reject(new TypeError('Failed to fetch'));
+    c.pullHistory = () => Promise.resolve();
+    const tomorrow = (() => { const d = new Date(); d.setHours(12, 0, 0, 0); return new Date(d.getTime() + 86400000).toLocaleDateString('en-CA'); })();
+    c.rollDay(tomorrow);
+    await settle();
+    eq('the new day starts empty', c.state.doneToday, []);
+    eq('...but yesterday still counts', c.streakOf(c.liveHist(), 'dishes').cur, 1);
+    c.finishChore('dishes', 'hour');
+    eq('...and today builds on it', c.streakOf(c.liveHist(), 'dishes').cur, 2);
+    c.componentWillUnmount();
   }
 
   console.log(failures ? '\n' + failures + ' FAILING\n' : '\nall passing\n');

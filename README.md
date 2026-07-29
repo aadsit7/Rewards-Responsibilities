@@ -1,14 +1,36 @@
 # Rewards & Responsibilities
 
-A phone-sized chore board: Sawyer drags a chore into the Done zone and taps
-**Send**. The request lands in Approvals, which anyone can open — each row reads
-*Awaiting approval*, so Sawyer can see exactly what is still outstanding.
-Approving one is what asks for the parent password, and the approved minutes then
-add to the day's video game time.
+A phone-sized chore board: Sawyer presses and holds a chore, drags it into the
+Done zone, and lets go. That one gesture is the whole ask — the request lands in
+Approvals, which anyone can open, and each row reads *Awaiting approval* so
+Sawyer can see exactly what is still outstanding. Approving one is what asks for
+the parent password, and the approved minutes then add to the day's video game
+time.
+
+**Picking a chore up.** A phone cannot tell "drag this card" from "scroll the
+list" at touch-down, so the card waits: hold it still for a fifth of a second and
+it comes with you, flick past it and the list scrolls. The grip dots on the right
+skip the wait, and a mouse never has to hold at all. Once a card lifts, the
+scroller freezes so the list cannot slide out from under the finger, the card
+hangs above the finger rather than under it, and it fades once it is over the
+zone so the zone's own answer reads through.
+
+**The + button.** *Add a job* is Sawyer's side of the board: name something —
+typed, or off the suggestion chips — say what it is worth, and choose *I want to
+do it* (it joins today's list as a draggable card marked *my idea*) or *I already
+did it* (it goes straight to Approvals). Either way the sheet gets the row, so a
+job the kid invented counts and is remembered exactly like a chore a parent
+picked. A job still on the board can be taken back off with the × on its card.
 
 The password is asked once per visit to Approvals: a parent working through four
 requests types it once, and leaving the tab re-locks it. Settings stays behind
 the same password up front.
+
+The **Streaks** tab counts consecutive days. A day counts the moment a job lands
+in the Done zone — an unfinished today does not break a run until the day is
+over, because the evening has not happened yet. Each job gets a current run, a
+best run and the last seven days as dots; the coop keeps its own. A *perfect day*
+is every chore on the list.
 
 The **Clock** tab is where that time gets spent. Before the start time it counts
 down to it and offers *Ask to start early*, which lands in Approvals like any
@@ -39,7 +61,7 @@ artifact.
 ```sh
 python3 tools/bundle.py inject    # after editing src/page.html
 python3 tools/bundle.py check     # exit 1 if the two have drifted
-node tools/test-sync.js           # 163 checks, ~15s
+node tools/test-sync.js           # 234 checks, ~40s
 ```
 
 ## Deploying the backend
@@ -87,7 +109,13 @@ under Settings › Google Sheet. It is stored per device.
 - **Writes are upserts.** Every op is keyed on the row it targets, so a retry
   after a dropped connection updates the row instead of duplicating it.
 - **Untouched columns survive.** `notes`, and the `chicken-coop` chore row the
-  board treats as its own card, are never overwritten.
+  board treats as its own card, are never overwritten. A `log` op only writes
+  `name` when it carries one, so re-logging a kid-added job as it moves along
+  cannot blank the name it was given.
+- **Streaks are mirrored locally.** The window from `history` is cached in
+  `localStorage` and merged with what the sheet returns, so the flame is right on
+  a plane and today's day counts the instant a chore is dropped rather than after
+  the next sync.
 - **The clock is a timestamp, not a stream.** Starting the timer writes the
   moment it started and nothing more; every device derives the same countdown
   from that, so a running session costs one write instead of one a second. Only
@@ -107,7 +135,14 @@ One tab, one row per record, `record_type` in column A.
 | `chore` | `id` | `name`, `detail`, `icon`, `minutes`, `mastery_minutes`, `sort` |
 | `coop_state` | `coop` | `date` (last night locked), `streak_nights` |
 | `play_state` | `play_<date>` | `date`, `value` (seconds of game time used), `mode` (`playing`/`idle`), `completed_at` (when the running session began), `status` (`` /`requested`/`approved` — the early-start ask), `sent_at`, `approved_at` |
-| `activity_log` | `<date>_<chore_id>` | `date`, `chore_id`, `mode` (`hour`/`mastery`), `status` (`done`→`sent`→`approved`), `minutes`, `completed_at`, `sent_at`, `approved_at` |
+| `activity_log` | `<date>_<chore_id>` | `date`, `chore_id`, `mode` (`hour`/`mastery`), `status` (`todo`→`sent`→`approved`), `minutes`, `name` (kid-added jobs only), `completed_at`, `sent_at`, `approved_at` |
+
+A `chore_id` that starts with `x-` is a job Sawyer added with the + button. It
+has no `chore` row, so the `name` column on its `activity_log` row is the only
+place its name lives — which is why that column is written for those and left
+alone for everything else. `todo` means it is on the board but not finished;
+`done` still exists and still shows a **Send** button, which is what a row typed
+straight into the sheet as `done` will do.
 
 `play_state` reuses the existing columns rather than growing the sheet, which is
 why its seconds live in `value` and its session start in `completed_at`. It is
@@ -122,14 +157,20 @@ its payout comes from `coop_bonus_minutes`.
 
 ```
 GET  ?action=state[&date=YYYY-MM-DD]   -> {ok, date, timezone, config, chores, coop, play, activity}
+GET  ?action=history[&days=N]          -> {ok, from, to, days, entries, coop}
 GET  ?action=ping                      -> {ok, pong}
 POST {"ops":[ … ]}                     -> {ok, applied, results}
 ```
 
+`history` is what the Streaks tab counts: every `activity_log` row in the last N
+days (45 by default, 370 max), plus the coop's night count. It is a separate
+action on purpose — the board pulls `state` every 45 seconds and `history` only
+when a day rolls, when the tab is opened, or every five minutes.
+
 Ops, applied in order under a script lock:
 
 ```js
-{t:'log',      date, choreId, mode, minutes, status, completedAt, sentAt, approvedAt}
+{t:'log',      date, choreId, mode, minutes, status, name, completedAt, sentAt, approvedAt}
 {t:'unlog',    date, choreId}
 {t:'coop',     date, streak}
 {t:'play',     date, usedSec, running, runStartedAt, early, requestedAt, approvedAt}

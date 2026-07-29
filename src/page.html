@@ -1152,7 +1152,7 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
   </button>
 </header>
 
-<main style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px calc(var(--tabbar-height,56px) + var(--safe-bottom,0px) + 130px)">
+<main ref="{{mainRef}}" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px calc(var(--tabbar-height,56px) + var(--safe-bottom,0px) + 130px)">
 
 <sc-if value="{{tabToday}}" hint-placeholder-val="{{true}}">
 <div data-screen-label="Today">
@@ -1186,12 +1186,12 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
     <span style="font:600 12px 'Figtree',sans-serif;color:var(--text-tertiary)">{{remainLabel}}</span>
   </div>
   <sc-if value="{{firstHint}}" hint-placeholder-val="{{false}}">
-    <p style="margin:0 2px 10px;font:500 12px 'Figtree',sans-serif;color:var(--text-tertiary)">Hold a chore by the dots and drag it into the Done zone.</p>
+    <p style="margin:0 2px 10px;font:500 12px 'Figtree',sans-serif;color:var(--text-tertiary);text-wrap:pretty">Press and hold any chore, then drag it down into the Done zone. That sends it to a parent all in one go.</p>
   </sc-if>
   <div style="display:flex;flex-direction:column;gap:10px">
     <sc-for list="{{todo}}" as="c" hint-placeholder-count="5">
       <div data-id="{{c.uid}}" sc-camel-on-pointer-down="{{cardDown}}" sc-camel-on-pointer-move="{{cardMove}}" sc-camel-on-pointer-up="{{cardUp}}" sc-camel-on-pointer-cancel="{{cardCancel}}" style="display:flex;align-items:center;gap:12px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:11px 8px 11px 12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;opacity:{{c.dim}}" style-active="transform:scale(.985)">
-        <div style="flex:none;width:44px;height:44px;border-radius:12px;background:var(--surface-accent-soft);color:var(--text-accent);display:flex;align-items:center;justify-content:center">
+        <div style="flex:none;width:44px;height:44px;border-radius:12px;background:{{c.tileBg}};color:{{c.tileFg}};display:flex;align-items:center;justify-content:center">
           <svg width="21" height="21" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.iconD}}"></path></svg>
         </div>
         <div style="flex:1;min-width:0">
@@ -1200,9 +1200,17 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
             <sc-if value="{{c.hasMastery}}" hint-placeholder-val="{{false}}">
               <span style="font:600 10.5px 'Figtree',sans-serif;color:var(--text-brand);background:var(--surface-brand-soft);padding:2px 7px;border-radius:999px">mastery {{c.masteryLbl}}</span>
             </sc-if>
+            <sc-if value="{{c.isExtra}}" hint-placeholder-val="{{false}}">
+              <span style="font:600 10.5px 'Figtree',sans-serif;color:var(--text-brand);background:var(--surface-brand-soft);padding:2px 7px;border-radius:999px">my idea</span>
+            </sc-if>
           </div>
           <div style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-tertiary);margin-top:2px;text-wrap:pretty">{{c.sub}}</div>
         </div>
+        <sc-if value="{{c.isExtra}}" hint-placeholder-val="{{false}}">
+          <button data-id="{{c.uid}}" sc-camel-on-click="{{dropExtra}}" aria-label="Take it off the board" style="flex:none;width:30px;height:30px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--surface-card);color:var(--gray-400);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)">
+            <svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </sc-if>
         <div style="flex:none;font:700 12px 'Poppins',sans-serif;color:var(--text-accent);background:var(--surface-accent-soft);border-radius:999px;padding:5px 9px;white-space:nowrap">{{c.valLbl}}</div>
         <div data-grip="1" style="flex:none;width:40px;align-self:stretch;display:flex;align-items:center;justify-content:center;touch-action:none;color:var(--gray-300);cursor:grab">
           <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01"></path></svg>
@@ -1216,7 +1224,7 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
         <svg width="26" height="26" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335M9 11l3 3L22 4"></path></svg>
       </div>
       <b style="font:700 15px 'Figtree',sans-serif">Every chore is done</b>
-      <span style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-secondary)">Nice work — don't forget the coop tonight.</span>
+      <span style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-secondary);text-wrap:pretty">Nice work — don't forget the coop tonight. Want more minutes? Tap <b>Add a job</b>.</span>
     </div>
   </sc-if>
 
@@ -1358,6 +1366,87 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
     </div>
   </div>
   <p style="margin:10px 2px 0;font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary);text-wrap:pretty">The timer only runs while you tell it to, so minutes you do not use stay banked until bedtime. Everything resets tomorrow.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{tabStreaks}}" hint-placeholder-val="{{false}}">
+<div data-screen-label="Streaks">
+  <h1 style="margin:0;font:800 21px/1.15 'Poppins',sans-serif;letter-spacing:-0.02em">Streaks</h1>
+  <p style="margin:5px 0 0;font:500 13.5px 'Figtree',sans-serif;color:var(--text-secondary);text-wrap:pretty">{{streakLede}}</p>
+
+  <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:20px;padding:16px;margin-top:14px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="flex:none;width:46px;height:46px;border-radius:14px;background:{{topTileBg}};color:{{topTileFg}};display:flex;align-items:center;justify-content:center">
+        <svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:baseline;gap:7px">
+          <span style="font:800 30px/1 'Poppins',sans-serif;letter-spacing:-0.03em;color:{{topTint}};font-variant-numeric:tabular-nums">{{topDays}}</span>
+          <span style="font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">{{topUnit}}</span>
+        </div>
+        <div style="font:600 13px 'Figtree',sans-serif;color:var(--text-primary);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{topName}}</div>
+      </div>
+    </div>
+    <div style="font:500 12.5px 'Figtree',sans-serif;color:var(--text-tertiary);margin-top:10px;text-wrap:pretty">{{topSub}}</div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:16px">
+      <sc-for list="{{weekDots}}" as="w" hint-placeholder-count="7">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div style="width:32px;height:32px;border-radius:999px;background:{{w.bg}};color:{{w.fg}};border:{{w.ring}};display:flex;align-items:center;justify-content:center;font:700 12px 'Poppins',sans-serif">{{w.cnt}}</div>
+          <span style="font:600 10.5px 'Figtree',sans-serif;color:var(--text-tertiary)">{{w.lbl}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font:500 11px 'Figtree',sans-serif;color:var(--text-tertiary);margin-top:9px;text-align:center">Jobs finished each of the last seven days · today is ringed</div>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-top:12px">
+    <div style="flex:1;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:13px 12px;text-align:center">
+      <div style="font:800 22px/1 'Poppins',sans-serif;letter-spacing:-0.02em;color:var(--text-brand)">{{perfectLbl}}</div>
+      <div style="font:600 11px 'Figtree',sans-serif;color:var(--text-tertiary);margin-top:5px">{{perfectSub}}</div>
+    </div>
+    <div style="flex:1;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:13px 12px;text-align:center">
+      <div style="font:800 22px/1 'Poppins',sans-serif;letter-spacing:-0.02em">{{weekJobsLbl}}</div>
+      <div style="font:600 11px 'Figtree',sans-serif;color:var(--text-tertiary);margin-top:5px">jobs this week</div>
+    </div>
+    <div style="flex:1;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:13px 12px;text-align:center">
+      <div style="font:800 22px/1 'Poppins',sans-serif;letter-spacing:-0.02em">{{bestEverLbl}}</div>
+      <div style="font:600 11px 'Figtree',sans-serif;color:var(--text-tertiary);margin-top:5px">longest run</div>
+    </div>
+  </div>
+
+  <p style="margin:9px 2px 0;font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary);text-wrap:pretty">{{perfectNote}}</p>
+
+  <h2 style="margin:20px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Every job</h2>
+  <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
+    <sc-for list="{{streakRows}}" as="r" hint-placeholder-count="8">
+      <div style="display:flex;align-items:center;gap:11px;padding:11px 13px;border-top:{{r.bt}}">
+        <div style="flex:none;width:36px;height:36px;border-radius:10px;background:{{r.tileBg}};color:{{r.tileFg}};display:flex;align-items:center;justify-content:center">
+          <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.iconD}}"></path></svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font:600 14px 'Figtree',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-top:6px">
+            <span style="width:9px;height:9px;border-radius:999px;background:{{r.d0}}"></span>
+            <span style="width:9px;height:9px;border-radius:999px;background:{{r.d1}}"></span>
+            <span style="width:9px;height:9px;border-radius:999px;background:{{r.d2}}"></span>
+            <span style="width:9px;height:9px;border-radius:999px;background:{{r.d3}}"></span>
+            <span style="width:9px;height:9px;border-radius:999px;background:{{r.d4}}"></span>
+            <span style="width:9px;height:9px;border-radius:999px;background:{{r.d5}}"></span>
+            <span style="width:9px;height:9px;border-radius:999px;background:{{r.d6}}"></span>
+            <span style="font:500 10.5px 'Figtree',sans-serif;color:var(--text-tertiary);margin-left:5px">{{r.bestLbl}}</span>
+          </div>
+        </div>
+        <div style="flex:none;display:flex;align-items:center;gap:4px;color:{{r.curFg}}">
+          <sc-if value="{{r.hot}}" hint-placeholder-val="{{false}}">
+            <svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+          </sc-if>
+          <span style="font:700 13.5px 'Poppins',sans-serif;font-variant-numeric:tabular-nums">{{r.curLbl}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <p style="margin:10px 2px 0;font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary);text-wrap:pretty">Seven dots are the last seven days, oldest on the left. Today still counts until bedtime, so an unfinished chore does not break the run until the day is over.</p>
 </div>
 </sc-if>
 
@@ -1567,13 +1656,26 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
 </sc-if>
 </main>
 
+<sc-if value="{{fabOn}}" hint-placeholder-val="{{true}}">
+  <button sc-camel-on-click="{{openAdd}}" aria-label="Add a job of my own" style="position:absolute;right:16px;bottom:calc(var(--tabbar-height,56px) + var(--safe-bottom,0px) + 18px);z-index:30;display:flex;align-items:center;gap:7px;height:52px;padding:0 20px 0 17px;border:none;border-radius:999px;background:var(--brand);color:#fff;font:700 14.5px 'Figtree',sans-serif;box-shadow:0 12px 28px rgba(10,143,130,.34);cursor:pointer" style-active="background:var(--brand-hover);transform:scale(.95)">
+    <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg>
+    <span>Add a job</span>
+  </button>
+</sc-if>
+
 <sc-if value="{{dragActive}}" hint-placeholder-val="{{false}}">
-  <div ref="{{zoneRef}}" style="position:absolute;left:14px;right:14px;bottom:calc(var(--tabbar-height,56px) + var(--safe-bottom,0px) + 16px);height:108px;border:2px dashed {{zoneBorder}};border-radius:22px;background:{{zoneBg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;z-index:40;animation:cbZone .22s ease-out;color:{{zoneFg}};transform:scale({{zoneScale}});transition:transform .15s ease,background .15s ease;pointer-events:none">
-    <svg width="28" height="28" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335M9 11l3 3L22 4"></path></svg>
-    <b style="font:800 16px 'Poppins',sans-serif;letter-spacing:-0.01em">Drop here — done!</b>
-    <span style="font:600 12px 'Figtree',sans-serif;opacity:.85">{{zoneSub}}</span>
+  <!-- Top and bottom rather than centred: the card being dragged sits under
+       the finger, right through the middle of the zone. -->
+  <div ref="{{zoneRef}}" style="position:absolute;left:14px;right:14px;bottom:calc(var(--tabbar-height,56px) + var(--safe-bottom,0px) + 14px);height:136px;border:2px dashed {{zoneBorder}};border-radius:24px;background:{{zoneBg}};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:13px 16px;box-sizing:border-box;z-index:40;animation:cbZone .22s ease-out;color:{{zoneFg}};transform:scale({{zoneScale}});transition:transform .15s var(--ease-spring),background .15s ease;pointer-events:none">
+    <div style="display:flex;align-items:center;gap:8px">
+      <svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M21.801 10A10 10 0 1 1 17 3.335M9 11l3 3L22 4"></path></svg>
+      <b style="font:800 17px 'Poppins',sans-serif;letter-spacing:-0.01em">{{zoneTitle}}</b>
+    </div>
+    <span style="font:600 12.5px 'Figtree',sans-serif;opacity:.85;text-align:center">{{zoneSub}}</span>
   </div>
-  <div ref="{{ghostRef}}" style="position:fixed;left:0;top:0;width:250px;z-index:70;pointer-events:none;display:flex;align-items:center;gap:10px;background:var(--surface-card);border-radius:16px;box-shadow:0 18px 40px rgba(23,29,43,.24);padding:12px;transform:translate({{dragX}}px,{{dragY}}px) rotate(2deg)">
+  <!-- Over the zone the card steps out of the way: what matters then is the
+       zone's own answer, not the card the finger is already holding. -->
+  <div ref="{{ghostRef}}" style="position:fixed;left:0;top:0;width:250px;z-index:70;pointer-events:none;display:flex;align-items:center;gap:10px;background:var(--surface-card);border-radius:16px;box-shadow:0 18px 40px rgba(23,29,43,.24);padding:12px;opacity:{{ghostOp}};transition:opacity .14s ease;transform:translate({{dragX}}px,{{dragY}}px) rotate(2deg)">
     <div style="flex:none;width:38px;height:38px;border-radius:11px;background:var(--surface-accent-soft);color:var(--text-accent);display:flex;align-items:center;justify-content:center">
       <svg width="19" height="19" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{dragIconD}}"></path></svg>
     </div>
@@ -1589,26 +1691,30 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
 </sc-if>
 
 <nav style="flex:none;display:flex;align-items:stretch;background:var(--mobile-bar-bg,rgba(255,255,255,.86));backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-top:1px solid var(--border-subtle);padding:4px 8px calc(var(--safe-bottom,0px) + 4px);z-index:6">
-  <button data-tab="today" sc-camel-on-click="{{tabTap}}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{todayTint}};font:600 10.5px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
-    <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+  <button data-tab="today" sc-camel-on-click="{{tabTap}}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{todayTint}};font:600 10px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
+    <svg width="21" height="21" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
     <span>Today</span>
   </button>
-  <button data-tab="clock" sc-camel-on-click="{{tabTap}}" style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{clockTint}};font:600 10.5px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
-    <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"></path></svg>
+  <button data-tab="clock" sc-camel-on-click="{{tabTap}}" style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{clockTint}};font:600 10px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
+    <svg width="21" height="21" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"></path></svg>
     <span>Clock</span>
     <sc-if value="{{clockDot}}" hint-placeholder-val="{{false}}">
-      <span style="position:absolute;top:6px;right:calc(50% - 20px);width:8px;height:8px;border-radius:999px;background:var(--brand)"></span>
+      <span style="position:absolute;top:6px;right:calc(50% - 18px);width:8px;height:8px;border-radius:999px;background:var(--brand)"></span>
     </sc-if>
   </button>
-  <button data-tab="approvals" sc-camel-on-click="{{tabTap}}" style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{apprTint}};font:600 10.5px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
-    <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+  <button data-tab="streaks" sc-camel-on-click="{{tabTap}}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{streakTint}};font:600 10px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
+    <svg width="21" height="21" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+    <span>Streaks</span>
+  </button>
+  <button data-tab="approvals" sc-camel-on-click="{{tabTap}}" style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{apprTint}};font:600 10px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
+    <svg width="21" height="21" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
     <span>Approvals</span>
     <sc-if value="{{hasPending}}" hint-placeholder-val="{{false}}">
-      <span style="position:absolute;top:4px;right:calc(50% - 22px);min-width:16px;height:16px;border-radius:999px;background:var(--red-500);color:#fff;font:700 9.5px 'Figtree',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 4px">{{pendingCount}}</span>
+      <span style="position:absolute;top:4px;right:calc(50% - 20px);min-width:16px;height:16px;border-radius:999px;background:var(--red-500);color:#fff;font:700 9.5px 'Figtree',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 4px">{{pendingCount}}</span>
     </sc-if>
   </button>
-  <button data-tab="settings" sc-camel-on-click="{{tabTap}}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{settingsTint}};font:600 10.5px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
-    <svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"></path></svg>
+  <button data-tab="settings" sc-camel-on-click="{{tabTap}}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;background:none;border:none;color:{{settingsTint}};font:600 10px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.94)">
+    <svg width="21" height="21" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"></path></svg>
     <span>Settings</span>
   </button>
 </nav>
@@ -1637,6 +1743,38 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
   </div>
 </x-import>
 
+<x-import component-from-global-scope="AdsitDesignSystem_ab046a.Modal" open="{{addOpen}}" sc-camel-on-close="{{closeAdd}}" size="sm" title="Add a job" description="Something you thought of yourself. A parent still says yes to the minutes." hint-size="1px,1px">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;gap:4px;padding:4px;background:var(--surface-sunken);border-radius:999px">
+      <button data-m="todo" sc-camel-on-click="{{pickAddMode}}" style="flex:1;height:36px;border:none;border-radius:999px;background:{{modeTodoBg}};color:{{modeTodoFg}};box-shadow:{{modeTodoSh}};font:700 13px 'Figtree',sans-serif;cursor:pointer">I want to do it</button>
+      <button data-m="did" sc-camel-on-click="{{pickAddMode}}" style="flex:1;height:36px;border:none;border-radius:999px;background:{{modeDidBg}};color:{{modeDidFg}};box-shadow:{{modeDidSh}};font:700 13px 'Figtree',sans-serif;cursor:pointer">I already did it</button>
+    </div>
+
+    <input value="{{addName}}" sc-camel-on-change="{{addNameChange}}" sc-camel-on-key-down="{{addNameKey}}" sc-camel-auto-complete="off" placeholder="What is the job?" style="box-sizing:border-box;width:100%;height:48px;border:1px solid var(--border-default);border-radius:14px;padding:0 14px;font:600 15px 'Figtree',sans-serif;color:var(--text-primary);background:var(--surface-card);outline:none">
+
+    <div style="display:flex;flex-wrap:wrap;gap:7px">
+      <sc-for list="{{suggestions}}" as="g" hint-placeholder-count="8">
+        <button data-name="{{g.name}}" sc-camel-on-click="{{pickSuggest}}" style="border:1px solid {{g.bd}};border-radius:999px;background:{{g.bg}};color:{{g.fg}};padding:7px 12px;font:600 12.5px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.95)">{{g.name}}</button>
+      </sc-for>
+    </div>
+
+    <div>
+      <div style="font:700 10.5px 'Figtree',sans-serif;letter-spacing:.09em;color:var(--text-tertiary);margin-bottom:8px">WORTH ASKING FOR</div>
+      <div style="display:flex;gap:7px">
+        <sc-for list="{{ptsChips}}" as="p" hint-placeholder-count="5">
+          <button data-p="{{p.p}}" sc-camel-on-click="{{pickAddPts}}" style="flex:1;height:42px;border:none;border-radius:12px;background:{{p.bg}};color:{{p.fg}};font:700 13.5px 'Poppins',sans-serif;cursor:pointer" style-active="transform:scale(.95)">{{p.lbl}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <button sc-camel-on-click="{{submitAdd}}" style="width:100%;height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;background:{{addActionBg}};color:#fff;font:700 15px 'Figtree',sans-serif;cursor:pointer" style-active="transform:scale(.98)">
+      <svg width="17" height="17" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg>
+      <span>{{addAction}}</span>
+    </button>
+    <p style="margin:-4px 0 0;font:500 11.5px 'Figtree',sans-serif;color:var(--text-tertiary);text-align:center;text-wrap:pretty">{{addNote}}</p>
+  </div>
+</x-import>
+
 <x-import component-from-global-scope="AdsitDesignSystem_ab046a.Modal" open="{{pinAskOpen}}" sc-camel-on-close="{{closePinAsk}}" size="sm" title="{{pinAskTitle}}" description="A parent has to sign off — enter the password." hint-size="1px,1px">
   <div style="display:flex;flex-direction:column;align-items:center">
     <input value="{{pinVal}}" sc-camel-on-change="{{pinChange}}" sc-camel-on-key-down="{{pinAskKey}}" type="password" sc-camel-input-mode="numeric" sc-camel-auto-complete="off" placeholder="••••" style="width:160px;height:48px;border:1px solid var(--border-default);border-radius:12px;text-align:center;font:700 18px 'Poppins',sans-serif;letter-spacing:.35em;color:var(--text-primary);background:var(--surface-card);outline:none">
@@ -1661,6 +1799,7 @@ const SHEET_API = 'https://script.google.com/macros/s/AKfycbw4u7KpVRGBr-Brj_Txas
 const LS_STATE = 'adsit-chore-board-v2';
 const LS_OUTBOX = 'adsit-chore-board-outbox-v1';
 const LS_API = 'adsit-chore-board-api';
+const LS_HIST = 'adsit-chore-board-history-v1';
 const POLL_MS = 45000;   // pick up another device's approvals while visible
 const RETRY_MS = 30000;  // re-try a failed push
 const OUTBOX_MAX = 250;
@@ -1670,15 +1809,39 @@ const LOW_SEC = 900;     // last 15 minutes turn the countdown amber
 // The early-start ask rides the same password prompt as a chore approval, so
 // it needs a key that can never collide with a chore id.
 const EARLY_KEY = '__early-start';
+
+// ── Picking a chore up ──────────────────────────────────────────────────────
+// A phone cannot tell "drag this card" from "scroll the list" at touch-down,
+// so the card waits: hold it still for a moment and it comes with you, flick
+// past it and the list scrolls. The grip dots skip the wait.
+const HOLD_MS = 220;     // press-and-hold before a card lifts
+const HOLD_SLOP = 12;    // …a bigger move than this first is a scroll
+const DRAG_SLOP = 7;     // once lifted, how far before the ghost appears
+// Where the dragged card hangs relative to the finger. It sits above rather
+// than under it, so the hand never covers the card or the zone it is aimed at.
+const GHOST_DX = 125, GHOST_DY = 54;
+
+// ── Streaks ─────────────────────────────────────────────────────────────────
+const HIST_DAYS = 45;    // how far back streaks count
+const HIST_MS = 300000;  // …and how often the window is re-read
+// The coop is its own card rather than a chore row, so its streak needs a key
+// that no chore id can take.
+const COOP_UID = '__coop';
+const DAY_MS = 86400000;
+// A job the kid added with + is stamped with the moment it was made, which is
+// unique enough for one board and readable in the sheet.
+const EXTRA_PREFIX = 'x-';
+const EXTRA_PTS = [5, 10, 15, 20, 30];
+const SUGGESTIONS = ['Vacuum', 'Laundry', 'Take out trash', 'Weed the garden', 'Wash the car', 'Tidy my room', 'Water the plants', 'Help with dinner'];
 const SYNC_LABEL = { idle: 'Not synced yet', syncing: 'Syncing…', ok: 'Connected', error: 'Sync problem', off: 'Not connected' };
 const SYNC_TINT = { idle: 'var(--gray-400)', syncing: 'var(--blue-500)', ok: 'var(--success)', error: 'var(--danger)', off: 'var(--gray-400)' };
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'today', settings: this.defaults(), today: this.dstr(new Date()), doneToday: [], doneMeta: {}, coop: { lastDate: '', streak: 0 }, play: this.blankPlay(), now: Date.now(), dragId: null, dragX: 0, dragY: 0, overZone: false, mastery: null, floater: null, unlocked: { approvals: false, settings: false }, pinVal: '', pinErr: false, pinAsk: null, sheetUrl: SHEET_API, sync: { status: 'idle', msg: 'Not synced yet' }, queued: 0 };
-    this._drag = null; this._ghost = null; this._zone = null; this._zoneRect = null;
-    this._seq = 0; this._lastTick = 0;
+    this.state = { tab: 'today', settings: this.defaults(), today: this.dstr(new Date()), doneToday: [], doneMeta: {}, extras: [], history: {}, coop: { lastDate: '', streak: 0 }, play: this.blankPlay(), now: Date.now(), dragId: null, dragX: 0, dragY: 0, overZone: false, mastery: null, floater: null, unlocked: { approvals: false, settings: false }, pinVal: '', pinErr: false, pinAsk: null, addOpen: false, addName: '', addPts: 15, addMode: 'todo', sheetUrl: SHEET_API, sync: { status: 'idle', msg: 'Not synced yet' }, queued: 0 };
+    this._drag = null; this._ghost = null; this._zone = null; this._zoneRect = null; this._main = null;
+    this._seq = 0; this._lastTick = 0; this._histAt = 0;
   }
   defaults() {
     return { kidName: '', pin: '1717', baseMin: 120, startMin: 960, capMin: 240, coopBonus: 0, chores: [
@@ -1694,6 +1857,7 @@ class Component extends DCLogic {
   dstr(d) { return d.toLocaleDateString('en-CA'); }
   componentDidMount() {
     this.loadLocal();
+    this.setState({ history: this.trimHist(this.loadHist()) });
     this.setOutbox(this.outbox());  // anything left unsent from the last visit
     let url = '';
     try { url = (localStorage.getItem(LS_API) || '').trim(); } catch (e) {}
@@ -1717,16 +1881,43 @@ class Component extends DCLogic {
       // A session left running is not cancelled by closing the app — the board
       // is not the game, and the controller was still warm.
       const play = roll ? this.blankPlay() : { ...this.blankPlay(), ...(s.play || {}) };
-      this.setState({ settings, today, doneToday: roll ? [] : (s.doneToday || []), doneMeta: roll ? {} : (s.doneMeta || {}), coop, play });
+      // A job the kid added is a one-off for that day, not a standing chore.
+      const extras = roll ? [] : (Array.isArray(s.extras) ? s.extras : []);
+      this.setState({ settings, today, doneToday: roll ? [] : (s.doneToday || []), doneMeta: roll ? {} : (s.doneMeta || {}), extras, coop, play });
     } catch (e) {}
   }
   componentWillUnmount() {
-    clearTimeout(this._ft); clearTimeout(this._flushT); clearTimeout(this._retryT); clearTimeout(this._cfgT);
+    clearTimeout(this._ft); clearTimeout(this._flushT); clearTimeout(this._retryT); clearTimeout(this._cfgT); clearTimeout(this._holdT);
     clearInterval(this._pollT); clearInterval(this._tickT);
+    this.lockScroll(false);
     if (this._onWake) { document.removeEventListener('visibilitychange', this._onWake); window.removeEventListener('online', this._onWake); }
   }
-  save() { const s = this.state; try { localStorage.setItem(LS_STATE, JSON.stringify({ settings: s.settings, today: s.today, doneToday: s.doneToday, doneMeta: s.doneMeta, coop: s.coop, play: s.play })); } catch (e) {} }
+  save() { const s = this.state; try { localStorage.setItem(LS_STATE, JSON.stringify({ settings: s.settings, today: s.today, doneToday: s.doneToday, doneMeta: s.doneMeta, extras: s.extras, coop: s.coop, play: s.play })); } catch (e) {} }
   set2(up) { this.setState(up, () => this.save()); }
+
+  // ── Streaks: the day-by-day record ────────────────────────────────────
+  // The sheet is the long memory, but a streak has to be readable on a plane,
+  // so the same window is mirrored locally and the two are merged on read.
+  loadHist() { try { const h = JSON.parse(localStorage.getItem(LS_HIST) || '{}'); return h && typeof h === 'object' && !Array.isArray(h) ? h : {}; } catch (e) { return {}; } }
+  saveHist(h) { try { localStorage.setItem(LS_HIST, JSON.stringify(h)); } catch (e) {} }
+  // Noon, so adding whole days never lands on the hour a clock change ate.
+  noon(day) { const p = String(day).split('-'); return new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1, 12).getTime(); }
+  dayBack(n) { return this.dstr(new Date(this.noon(this.state.today) - n * DAY_MS)); }
+  trimHist(h) {
+    const cut = this.dstr(new Date(this.noon(this.dstr(new Date())) - HIST_DAYS * DAY_MS));
+    const out = {};
+    for (const d in h) { if (d >= cut && h[d] && typeof h[d] === 'object') out[d] = h[d]; }
+    return out;
+  }
+  // A status of '' erases the day — undoing a chore has to undo the streak too.
+  markHist(uid, status) {
+    this.setState(st => {
+      const h = {}; for (const d in st.history) h[d] = { ...st.history[d] };
+      const day = h[st.today] || (h[st.today] = {});
+      if (status) day[uid] = status; else delete day[uid];
+      return { history: h };
+    }, () => this.saveHist(this.state.history));
+  }
 
   // ── Sheet: outbox ─────────────────────────────────────────────────────
   // Every write is queued locally first, so a tap always lands even with no
@@ -1794,7 +1985,44 @@ class Component extends DCLogic {
       .then(() => this.pull())
       .then(d => { this.applyRemote(d); this.setSync('ok', 'In sync — last checked ' + this.tstr(Date.now())); if (quiet !== true) this.poof('Sheet is up to date'); })
       .catch(err => { this.setSync('error', this.errText(err)); this.retryLater(); if (quiet !== true) this.poof('Could not reach the sheet'); })
-      .then(() => { this._busy = false; });
+      .then(() => { this._busy = false; })
+      .then(() => this.pullHistory(false));
+  }
+  // Streaks move once a day, so the window rides along with a sync at most
+  // every few minutes — and is forced the moment the tab is opened.
+  pullHistory(force) {
+    if (!this.apiUrl()) return Promise.resolve();
+    const now = Date.now();
+    if (force !== true && this._histAt && now - this._histAt < HIST_MS) return Promise.resolve();
+    this._histAt = now;
+    const u = this.apiUrl();
+    return fetch(u + (u.indexOf('?') === -1 ? '?' : '&') + 'action=history&days=' + HIST_DAYS, { redirect: 'follow' })
+      .then(r => r.text()).then(t => this.parse(t)).then(d => this.applyHistory(d))
+      // A board with no streaks yet is not a board that is broken — the sync
+      // status already speaks for the connection.
+      .catch(() => { this._histAt = 0; });
+  }
+  applyHistory(d) {
+    const h = {}; for (const day in this.state.history) h[day] = { ...this.state.history[day] };
+    for (const e of (d.entries || [])) {
+      const day = String(e.date || ''); const uid = String(e.chore_id || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !uid) continue;
+      const status = String(e.status || 'done');
+      if (status === 'todo') continue;   // asked for, never finished
+      (h[day] || (h[day] = {}))[uid] = status;
+    }
+    // The coop keeps a count rather than a row per night, so the nights it
+    // covers are filled back in from the streak it reports.
+    const rc = d.coop || {};
+    const last = String(rc.date || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(last)) {
+      const nights = Math.max(0, Math.min(HIST_DAYS, this.num(rc.streak_nights, 0)));
+      for (let i = 0; i < nights; i++) {
+        const day = this.dstr(new Date(this.noon(last) - i * DAY_MS));
+        (h[day] || (h[day] = {}))[COOP_UID] = 'approved';
+      }
+    }
+    this.setState({ history: this.trimHist(h) }, () => this.saveHist(this.state.history));
   }
   retryLater() { clearTimeout(this._retryT); this._retryT = setTimeout(() => this.push(), RETRY_MS); }
   setSync(status, msg) { this.setState({ sync: { status, msg } }); }
@@ -1835,20 +2063,39 @@ class Component extends DCLogic {
         return row;
       });
     }
-    const doneToday = []; const doneMeta = {};
+    const doneToday = []; const doneMeta = {}; const extras = []; const seen = {};
+    const known = {}; for (const c of settings.chores) known[c.uid] = 1;
     for (const a of (d.activity || [])) {
       const uid = String(a.chore_id || '');
-      if (!uid || a.date !== today || doneMeta[uid]) continue;
+      if (!uid || a.date !== today || seen[uid]) continue;
+      seen[uid] = 1;
+      const pts = this.num(a.minutes, 0);
+      // A row for something that is not on the chore list is a job the kid
+      // added with +, and the row is the only place its name lives.
+      if (!known[uid]) extras.push({ uid, name: String(a.name || '') || 'Extra job', icon: 'star', pts, extra: true });
+      if (a.status === 'todo') continue;   // on the board, not finished yet
       const status = a.status === 'approved' || a.status === 'sent' ? a.status : 'done';
       const ts = this.stamp(a.completed_at, Date.now());
-      doneMeta[uid] = { mode: a.mode === 'mastery' ? 'mastery' : 'hour', pts: this.num(a.minutes, 0), ts, status, sentTs: this.stamp(a.sent_at, ts), apprTs: this.stamp(a.approved_at, ts) };
+      doneMeta[uid] = { mode: a.mode === 'mastery' ? 'mastery' : 'hour', pts, ts, status, sentTs: this.stamp(a.sent_at, ts), apprTs: this.stamp(a.approved_at, ts) };
       doneToday.push(uid);
     }
     const rc = d.coop || {};
     const coop = { lastDate: String(rc.date || ''), streak: this.num(rc.streak_nights, 0) };
     if (coop.lastDate !== today && coop.lastDate !== yest) coop.streak = 0;
     this._pulled = true;
-    this.set2({ settings, today, doneToday, doneMeta, coop, play: this.readPlay(d.play, today) });
+    this.set2({ settings, today, doneToday, doneMeta, extras, coop, play: this.readPlay(d.play, today) });
+    this.syncHistToday(doneMeta, coop.lastDate === today);
+  }
+  // Whatever the sheet says about today is what today's streak column says.
+  syncHistToday(doneMeta, coopDone) {
+    this.setState(st => {
+      const h = {}; for (const d in st.history) h[d] = { ...st.history[d] };
+      const day = {};
+      for (const uid in doneMeta) day[uid] = doneMeta[uid].status;
+      if (coopDone) day[COOP_UID] = 'approved';
+      h[st.today] = day;
+      return { history: h };
+    }, () => this.saveHist(this.state.history));
   }
   readPlay(rp, today) {
     rp = rp || {};
@@ -1869,10 +2116,17 @@ class Component extends DCLogic {
   iso(ts) { const d = new Date(ts); const p = n => (n < 10 ? '0' : '') + n; return this.dstr(d) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   // The clock needs the seconds a chore log can round away.
   isoSec(ts) { const d = new Date(ts); const p = n => (n < 10 ? '0' : '') + n; return this.iso(ts) + ':' + p(d.getSeconds()); }
-  logOp(uid, m) {
+  // `name` is only ever filled in for a job the kid added — a chore already has
+  // a row of its own to read its name from.
+  logOp(uid, m, name) {
+    const x = name === undefined ? this.extraOf(uid) : null;
     this.queue({ t: 'log', date: this.state.today, choreId: uid, mode: m.mode, minutes: m.pts, status: m.status,
+      name: name !== undefined ? name : (x ? x.name : ''),
       completedAt: this.iso(m.ts), sentAt: m.sentTs ? this.iso(m.sentTs) : '', approvedAt: m.apprTs ? this.iso(m.apprTs) : '' });
   }
+  extraOf(uid) { return this.state.extras.find(x => x.uid === uid) || null; }
+  // The chore list and today's added jobs answer the same questions.
+  jobOf(uid) { return this.state.settings.chores.find(x => x.uid === uid) || this.extraOf(uid) || null; }
   // Settings are bumped a tap at a time — coalesce before writing the sheet.
   queueSettings() {
     clearTimeout(this._cfgT);
@@ -1977,23 +2231,37 @@ class Component extends DCLogic {
   // burning, and the sheet has the new day's rows.
   rollDay(day) {
     this._lastTick = 0;
-    this.set2({ today: day, doneToday: [], doneMeta: {}, play: this.blankPlay(), now: Date.now() });
+    // Yesterday stays in the history — that is the whole point of a streak.
+    this.set2({ today: day, doneToday: [], doneMeta: {}, extras: [], play: this.blankPlay(), now: Date.now() });
+    this._histAt = 0;
     this.doSync(true);
   }
+  // The drop is the whole gesture: a chore that lands in the zone is done and
+  // asked about in one motion, because a second tap is the step a kid forgets.
+  // Nothing is earned until a parent signs off in Approvals either way.
   finishChore(uid, mode) {
-    const c = this.state.settings.chores.find(x => x.uid === uid);
+    const c = this.jobOf(uid);
     if (!c || this.state.doneToday.includes(uid)) { this.setState({ dragId: null, overZone: false, mastery: null }); return; }
     const pts = mode === 'mastery' ? (c.masteryPts || c.pts) : c.pts;
-    const meta = { mode, pts, ts: Date.now(), status: 'done' };
+    const ts = Date.now();
+    const meta = { mode, pts, ts, status: 'sent', sentTs: ts };
     this.set2(st => ({ dragId: null, overZone: false, mastery: null, doneToday: [...st.doneToday, uid], doneMeta: { ...st.doneMeta, [uid]: meta } }));
     this.logOp(uid, meta);
-    this.poof('+' + this.fmt(pts) + ' — now tap Send');
+    this.markHist(uid, 'sent');
+    this.poof('+' + this.fmt(pts) + ' — asked a parent');
   }
-  undoDone = (e) => {
-    const uid = e.currentTarget.dataset.id; if (!this.state.doneMeta[uid]) return;
+  // Pulling a chore back out of Done, from either side of the board. A job the
+  // kid added goes back onto the list instead of vanishing — it was their idea,
+  // and the sheet row is the only record of it.
+  unfinish(uid) {
+    if (!this.state.doneMeta[uid]) return;
     this.set2(st => { const dm = { ...st.doneMeta }; delete dm[uid]; return { doneToday: st.doneToday.filter(x => x !== uid), doneMeta: dm }; });
-    this.queue({ t: 'unlog', date: this.state.today, choreId: uid });
+    const x = this.extraOf(uid);
+    if (x) this.queue({ t: 'log', date: this.state.today, choreId: uid, mode: 'hour', minutes: x.pts, status: 'todo', name: x.name, completedAt: this.iso(Date.now()) });
+    else this.queue({ t: 'unlog', date: this.state.today, choreId: uid });
+    this.markHist(uid, '');
   }
+  undoDone = (e) => { this.unfinish(e.currentTarget.dataset.id); }
   sendReq = (e) => {
     const uid = e.currentTarget.dataset.id; const m = this.state.doneMeta[uid]; if (!m || m.status !== 'done') return;
     const meta = { ...m, status: 'sent', sentTs: Date.now() };
@@ -2022,12 +2290,11 @@ class Component extends DCLogic {
     const meta = { ...m, status: 'approved', apprTs: Date.now() };
     this.set2(st => ({ doneMeta: { ...st.doneMeta, [uid]: meta } }));
     this.logOp(uid, meta);
+    this.markHist(uid, 'approved');
     this.poof('+' + this.fmt(m.pts) + ' approved');
   }
   returnReq = (e) => {
-    const uid = e.currentTarget.dataset.id;
-    this.set2(st => { const dm = { ...st.doneMeta }; delete dm[uid]; return { doneToday: st.doneToday.filter(x => x !== uid), doneMeta: dm }; });
-    this.queue({ t: 'unlog', date: this.state.today, choreId: uid });
+    this.unfinish(e.currentTarget.dataset.id);
     this.poof('Sent back to the list');
   }
   lockCoop = () => {
@@ -2037,11 +2304,109 @@ class Component extends DCLogic {
     const b = s.settings.coopBonus;
     this.set2(st => ({ coop: { lastDate: st.today, streak } }));
     this.queue({ t: 'coop', date: s.today, streak });
+    this.markHist(COOP_UID, 'approved');
     this.poof(b ? '+' + this.fmt(b) + ' · Coop locked' : 'Coop locked');
+  }
+
+  // ── The + button ──────────────────────────────────────────────────────
+  // Everything above is a job a parent picked. This is the one a kid picks:
+  // name it, say what it is worth, and it goes on the board or straight to
+  // Approvals. Either way the sheet gets the row, so it counts and it is
+  // remembered.
+  openAdd = () => this.setState({ addOpen: true, addName: '', addPts: 15, addMode: 'todo', tab: 'today' });
+  closeAdd = () => this.setState({ addOpen: false });
+  addNameChange = (e) => this.setState({ addName: e.target.value });
+  addNameKey = (e) => { if (e.key === 'Enter') this.submitAdd(); }
+  pickSuggest = (e) => this.setState({ addName: e.currentTarget.dataset.name });
+  pickAddPts = (e) => this.setState({ addPts: +e.currentTarget.dataset.p });
+  pickAddMode = (e) => this.setState({ addMode: e.currentTarget.dataset.m });
+  submitAdd = () => {
+    const name = String(this.state.addName || '').trim().slice(0, 60);
+    if (!name) return;
+    const pts = Math.max(5, Math.min(180, Math.round(this.state.addPts || 15)));
+    const ts = Date.now();
+    const uid = EXTRA_PREFIX + ts.toString(36) + '-' + (++this._seq);
+    const did = this.state.addMode === 'did';
+    const extra = { uid, name, icon: 'star', pts, extra: true };
+    const meta = { mode: 'hour', pts, ts, status: 'sent', sentTs: ts };
+    this.set2(st => ({
+      addOpen: false, addName: '',
+      extras: [...st.extras, extra],
+      doneToday: did ? [...st.doneToday, uid] : st.doneToday,
+      doneMeta: did ? { ...st.doneMeta, [uid]: meta } : st.doneMeta,
+    }));
+    if (did) {
+      this.logOp(uid, meta, name);
+      this.markHist(uid, 'sent');
+      this.poof('+' + this.fmt(pts) + ' — asked a parent');
+    } else {
+      this.queue({ t: 'log', date: this.state.today, choreId: uid, mode: 'hour', minutes: pts, status: 'todo', name, completedAt: this.iso(ts) });
+      this.poof('On the board — drag it down when it is done');
+    }
+  }
+  // Only ever offered on a job the kid added, and only before it is finished.
+  dropExtra = (e) => {
+    const uid = e.currentTarget.dataset.id;
+    if (!this.extraOf(uid) || this.state.doneToday.includes(uid)) return;
+    this.set2(st => ({ extras: st.extras.filter(x => x.uid !== uid) }));
+    this.queue({ t: 'unlog', date: this.state.today, choreId: uid });
+    this.poof('Taken off the board');
+  }
+  kidName() { return (this.state.settings.kidName || this.props.kidName || 'Sawyer').trim() || 'Sawyer'; }
+
+  // ── Streaks: counting them ────────────────────────────────────────────
+  // Today is read live rather than from the stored window, so a flame goes up
+  // the moment a chore lands in the Done zone instead of after the next sync.
+  liveHist() {
+    const s = this.state;
+    const h = {}; for (const d in s.history) h[d] = { ...s.history[d] };
+    const day = { ...(h[s.today] || {}) };
+    for (const uid of s.doneToday) { const m = s.doneMeta[uid]; if (m) day[uid] = m.status; }
+    if (this.coopIsDone()) day[COOP_UID] = 'approved';
+    h[s.today] = day;
+    return h;
+  }
+  // 'todo' never counts: asking to do a job is not doing it.
+  hDone(h, day, uid) { const d = h[day]; return !!(d && d[uid] && d[uid] !== 'todo'); }
+  streakOf(h, uid) {
+    // A day that has not ended yet cannot have broken anything — an untouched
+    // today holds the streak where it is rather than resetting it to zero.
+    let cur = 0;
+    for (let i = this.hDone(h, this.dayBack(0), uid) ? 0 : 1; i <= HIST_DAYS; i++) {
+      if (!this.hDone(h, this.dayBack(i), uid)) break;
+      cur++;
+    }
+    let best = 0, run = 0;
+    for (let i = HIST_DAYS; i >= 0; i--) {
+      if (this.hDone(h, this.dayBack(i), uid)) { run++; if (run > best) best = run; } else run = 0;
+    }
+    const week = [];
+    for (let i = 6; i >= 0; i--) week.push(this.hDone(h, this.dayBack(i), uid));
+    return { cur, best: Math.max(best, cur), week };
+  }
+  // A day where every chore on the list got done. Extras are a bonus, not a
+  // requirement, so they are left out of the count.
+  perfectOn(h, day) {
+    const list = this.state.settings.chores;
+    if (!list.length) return false;
+    for (const c of list) { if (!this.hDone(h, day, c.uid)) return false; }
+    return true;
+  }
+  perfectStreak(h) {
+    let n = 0;
+    for (let i = this.perfectOn(h, this.dayBack(0)) ? 0 : 1; i <= HIST_DAYS; i++) {
+      if (!this.perfectOn(h, this.dayBack(i))) break;
+      n++;
+    }
+    return n;
   }
   // Leaving a guarded tab re-locks it, so a walk-away does not leave the
   // password standing open.
-  tabTap = (e) => { const t = e.currentTarget.dataset.tab; this.setState(st => ({ tab: t, now: Date.now(), pinAsk: null, pinVal: '', pinErr: false, unlocked: { ...st.unlocked, [t === 'approvals' ? 'approvals' : t === 'settings' ? 'settings' : '_']: false } })); }
+  tabTap = (e) => {
+    const t = e.currentTarget.dataset.tab;
+    this.setState(st => ({ tab: t, now: Date.now(), pinAsk: null, pinVal: '', pinErr: false, addOpen: false, unlocked: { ...st.unlocked, [t === 'approvals' ? 'approvals' : t === 'settings' ? 'settings' : '_']: false } }),
+      () => { if (t === 'streaks') this.pullHistory(true); });
+  }
   goClock = () => this.setState({ tab: 'clock', now: Date.now(), pinAsk: null, pinVal: '', pinErr: false });
   pinChange = (e) => this.setState({ pinVal: e.target.value, pinErr: false });
   pinKey = (e) => { if (e.key === 'Enter') this.unlock(); }
@@ -2059,39 +2424,73 @@ class Component extends DCLogic {
   syncNow = () => { this.doSync(false); }
   setGhost = (el) => { this._ghost = el; }
   setZone = (el) => { this._zone = el; this._zoneRect = null; }
+  setMain = (el) => { this._main = el; }
+  // A card that has lifted must not also scroll the list under the finger.
+  // touch-action cannot change mid-gesture, so the scroller is frozen instead —
+  // which keeps where the list was sitting.
+  lockScroll(on) { const m = this._main; if (!m || !m.style) return; m.style.overflowY = on ? 'hidden' : 'auto'; }
+  buzz(ms) { try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+  lift(dr, x, y) {
+    dr.active = true;
+    this.lockScroll(true);
+    this.buzz(14);
+    this.setState({ dragId: dr.uid, overZone: false, dragX: x - GHOST_DX, dragY: y - GHOST_DY });
+  }
   cardDown = (e) => {
     if (this._drag) return;
-    if (e.pointerType !== 'mouse' && !(e.target.closest && e.target.closest('[data-grip]'))) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    this._drag = { uid: e.currentTarget.dataset.id, sx: e.clientX, sy: e.clientY, active: false };
+    // The grip dots are a promise that this is a drag, so they skip the hold;
+    // a mouse has no scrolling to confuse it with either.
+    const now = e.pointerType === 'mouse' || !!(e.target.closest && e.target.closest('[data-grip]'));
+    const dr = { uid: e.currentTarget.dataset.id, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, active: false, armed: now };
+    this._drag = dr;
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+    if (now) return;
+    clearTimeout(this._holdT);
+    this._holdT = setTimeout(() => {
+      if (this._drag !== dr || dr.active) return;
+      dr.armed = true;
+      this.lift(dr, dr.x, dr.y);
+    }, HOLD_MS);
   }
   cardMove = (e) => {
     const dr = this._drag; if (!dr) return;
-    const x = e.clientX - 125, y = e.clientY - 30;
+    dr.x = e.clientX; dr.y = e.clientY;
+    const x = e.clientX - GHOST_DX, y = e.clientY - GHOST_DY;
     if (!dr.active) {
-      if (Math.hypot(e.clientX - dr.sx, e.clientY - dr.sy) < 7) return;
-      dr.active = true;
-      this.setState({ dragId: dr.uid, overZone: false, dragX: x, dragY: y });
+      const moved = Math.hypot(e.clientX - dr.sx, e.clientY - dr.sy);
+      // Moving before the hold lands means the kid meant to scroll — let go of
+      // the card entirely rather than fighting the list for the gesture.
+      if (!dr.armed) { if (moved > HOLD_SLOP) { clearTimeout(this._holdT); this._drag = null; } return; }
+      if (moved < DRAG_SLOP) return;
+      this.lift(dr, e.clientX, e.clientY);
       return;
     }
     if (e.cancelable) e.preventDefault();
     if (this._ghost) this._ghost.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(2deg)';
     if (!this._zoneRect && this._zone) this._zoneRect = this._zone.getBoundingClientRect();
     const zr = this._zoneRect;
-    const over = !!zr && e.clientY > zr.top - 8 && e.clientY < zr.bottom + 24 && e.clientX > zr.left - 8 && e.clientX < zr.right + 8;
-    if (over !== this.state.overZone) this.setState({ overZone: over, dragX: x, dragY: y });
+    // Generous on every side: the zone sits at the bottom of the screen, so
+    // anything dragged down there was meant for it.
+    const over = !!zr && e.clientY > zr.top - 18 && e.clientX > zr.left - 24 && e.clientX < zr.right + 24;
+    if (over !== this.state.overZone) { this.buzz(8); this.setState({ overZone: over, dragX: x, dragY: y }); }
   }
   cardUp = () => {
     const dr = this._drag; this._drag = null; this._zoneRect = null;
+    clearTimeout(this._holdT); this.lockScroll(false);
     if (!dr || !dr.active) return;
     if (this.state.overZone) {
-      const c = this.state.settings.chores.find(x => x.uid === dr.uid);
+      this.buzz(18);
+      const c = this.jobOf(dr.uid);
       if (c && c.masteryPts) this.setState({ dragId: null, overZone: false, mastery: dr.uid });
       else this.finishChore(dr.uid, 'hour');
     } else this.setState({ dragId: null, overZone: false });
   }
-  cardCancel = () => { this._drag = null; this._zoneRect = null; if (this.state.dragId) this.setState({ dragId: null, overZone: false }); }
+  cardCancel = () => {
+    this._drag = null; this._zoneRect = null;
+    clearTimeout(this._holdT); this.lockScroll(false);
+    if (this.state.dragId) this.setState({ dragId: null, overZone: false });
+  }
   closeMastery = () => this.setState({ mastery: null });
   chooseMode = (e) => { const mode = e.currentTarget.dataset.mode; if (this.state.mastery) this.finishChore(this.state.mastery, mode); }
   nameChange = (e) => { const v = e.target.value; this.set3(s => ({ settings: { ...s.settings, kidName: v } })); }
@@ -2113,29 +2512,35 @@ class Component extends DCLogic {
   }
   clearToday = () => {
     // clearDay drops the play_state row too, so the local clock resets with it.
-    this.set2({ doneToday: [], doneMeta: {}, play: this.blankPlay() });
+    this.set2({ doneToday: [], doneMeta: {}, extras: [], play: this.blankPlay() });
     this.queue({ t: 'clearDay', date: this.state.today });
+    this.setState(st => { const h = { ...st.history }; delete h[st.today]; return { history: h }; }, () => this.saveHist(this.state.history));
   }
   renderVals() {
     const s = this.state; const IC = Component.ICONS;
-    const kid = (s.settings.kidName || this.props.kidName || 'Sawyer').trim() || 'Sawyer';
+    const kid = this.kidName();
     const done = new Set(s.doneToday);
-    const todo = s.settings.chores.filter(c => !done.has(c.uid)).map(c => ({
-      uid: c.uid, name: c.name, sub: c.sub || '', iconD: IC[c.icon] || IC.dish, valLbl: '+' + this.short(c.pts),
+    // A job the kid added sits in the same list as the chores and drags the
+    // same way — it just carries a star and can be taken back off.
+    const jobs = s.settings.chores.concat(s.extras);
+    const jobOf = uid => jobs.find(x => x.uid === uid) || null;
+    const todo = jobs.filter(c => !done.has(c.uid)).map(c => ({
+      uid: c.uid, name: c.name, sub: c.extra ? 'Added by ' + kid : (c.sub || ''), iconD: IC[c.icon] || IC.dish, valLbl: '+' + this.short(c.pts),
       hasMastery: !!c.masteryPts, masteryLbl: '+' + this.short(c.masteryPts || 0), dim: s.dragId === c.uid ? '0.35' : '1',
+      isExtra: !!c.extra, tileBg: c.extra ? 'var(--surface-brand-soft)' : 'var(--surface-accent-soft)', tileFg: c.extra ? 'var(--brand)' : 'var(--text-accent)',
     }));
     const doneRows = s.doneToday.map((uid, i) => {
-      const c = s.settings.chores.find(x => x.uid === uid); const m = s.doneMeta[uid] || {}; if (!c) return null;
+      const c = jobOf(uid); const m = s.doneMeta[uid] || {}; if (!c) return null;
       const st = m.status || 'done';
       const meta = '+' + this.fmt(m.pts || 0) + (m.mode === 'mastery' ? ' · mastery' : '') + (st === 'done' ? ' · tap Send' : st === 'sent' ? ' · sent ' + this.tstr(m.sentTs || m.ts) : ' · approved ' + this.tstr(m.apprTs || m.ts));
       return { uid, name: c.name, bt: i ? '1px solid var(--gray-100)' : 'none', meta, sendOn: st === 'done', waitOn: st === 'sent', apprOn: st === 'approved', undoOn: st !== 'approved', tileBg: st === 'approved' ? 'var(--success-soft)' : 'var(--gray-100)', tileFg: st === 'approved' ? 'var(--success)' : 'var(--gray-400)' };
     }).filter(Boolean);
     const pendingRows = s.doneToday.filter(u => (s.doneMeta[u] || {}).status === 'sent').map((uid, i) => {
-      const c = s.settings.chores.find(x => x.uid === uid); const m = s.doneMeta[uid];
-      return c && { uid, name: c.name + (m.mode === 'mastery' ? ' · mastery' : ''), bt: i ? '1px solid var(--gray-100)' : 'none', meta: 'Awaiting approval · +' + this.fmt(m.pts) + ' · sent ' + this.tstr(m.sentTs || m.ts) };
+      const c = jobOf(uid); const m = s.doneMeta[uid];
+      return c && { uid, name: c.name + (m.mode === 'mastery' ? ' · mastery' : '') + (c.extra ? ' · ' + kid + '’s idea' : ''), bt: i ? '1px solid var(--gray-100)' : 'none', meta: 'Awaiting approval · +' + this.fmt(m.pts) + ' · sent ' + this.tstr(m.sentTs || m.ts) };
     }).filter(Boolean);
     const approvedRows = s.doneToday.filter(u => (s.doneMeta[u] || {}).status === 'approved').map((uid, i) => {
-      const c = s.settings.chores.find(x => x.uid === uid); const m = s.doneMeta[uid];
+      const c = jobOf(uid); const m = s.doneMeta[uid];
       return c && { uid, name: c.name, bt: i ? '1px solid var(--gray-100)' : 'none', meta: 'approved ' + this.tstr(m.apprTs || m.ts), val: '+' + this.short(m.pts) };
     }).filter(Boolean);
     const coopDone = this.coopIsDone();
@@ -2143,13 +2548,13 @@ class Component extends DCLogic {
     const base = s.settings.baseMin, cap = s.settings.capMin;
     const todayMin = Math.min(base + appr, cap);
     const atCap = base + appr >= cap;
-    const mc = s.mastery ? s.settings.chores.find(x => x.uid === s.mastery) : null;
-    const dragC = s.dragId ? s.settings.chores.find(x => x.uid === s.dragId) : null;
+    const mc = s.mastery ? jobOf(s.mastery) : null;
+    const dragC = s.dragId ? jobOf(s.dragId) : null;
     const remain = todo.length + (coopDone ? 0 : 1);
     const earnedSent = s.doneToday.reduce((a, u) => a + ((s.doneMeta[u] || {}).pts || 0), 0);
     const choreSum = s.settings.chores.reduce((a, c) => a + c.pts, 0);
     const setLocked = !s.unlocked.settings;
-    const pinAskC = s.pinAsk && s.pinAsk !== EARLY_KEY ? s.settings.chores.find(x => x.uid === s.pinAsk) : null;
+    const pinAskC = s.pinAsk && s.pinAsk !== EARLY_KEY ? jobOf(s.pinAsk) : null;
     const earlyAsk = s.pinAsk === EARLY_KEY;
 
     // ── Clock ───────────────────────────────────────────────────────────
@@ -2185,9 +2590,54 @@ class Component extends DCLogic {
     if (spent > 0) clkLines.push({ label: 'Played so far', val: '−' + this.short(spent / 60) });
     clkLines.forEach((l, i) => { l.bt = i ? '1px solid var(--gray-100)' : 'none'; });
 
+    // ── Streaks ─────────────────────────────────────────────────────────
+    const H = this.liveHist();
+    const DOT_ON = 'var(--brand)', DOT_OFF = 'var(--gray-150)', DOT_SOME = 'var(--teal-300)';
+    const tracked = s.settings.chores.map(c => ({ uid: c.uid, name: c.name, icon: c.icon }));
+    tracked.push({ uid: COOP_UID, name: 'Chicken coop', icon: 'moon' });
+    const streakRows = tracked.map(t => {
+      const k = this.streakOf(H, t.uid);
+      const row = {
+        uid: t.uid, name: t.name, iconD: IC[t.icon] || IC.dish, cur: k.cur, best: k.best,
+        curLbl: k.cur > 0 ? k.cur + (k.cur === 1 ? ' day' : ' days') : '—',
+        bestLbl: k.best > 0 ? 'best ' + k.best : 'not started',
+        tileBg: k.cur > 0 ? 'var(--surface-brand-soft)' : 'var(--gray-100)',
+        tileFg: k.cur > 0 ? 'var(--brand)' : 'var(--gray-400)',
+        curFg: k.cur > 0 ? 'var(--text-brand)' : 'var(--text-tertiary)',
+        hot: k.cur >= 3,
+      };
+      // Seven fixed slots rather than a nested loop — a week is always a week.
+      k.week.forEach((on, i) => { row['d' + i] = on ? DOT_ON : DOT_OFF; });
+      return row;
+    }).sort((a, z) => z.cur - a.cur || z.best - a.best);
+    streakRows.forEach((r, i) => { r.bt = i ? '1px solid var(--gray-100)' : 'none'; });
+
+    const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const weekDots = [];
+    for (let i = 6; i >= 0; i--) {
+      const day = this.dayBack(i);
+      const hit = s.settings.chores.filter(c => this.hDone(H, day, c.uid)).length;
+      const all = s.settings.chores.length;
+      const full = all > 0 && hit === all;
+      weekDots.push({
+        lbl: LETTERS[new Date(this.noon(day)).getDay()],
+        bg: full ? DOT_ON : hit > 0 ? DOT_SOME : DOT_OFF,
+        fg: hit > 0 ? '#ffffff' : 'var(--gray-500)',
+        ring: i === 0 ? '2px solid var(--gray-900)' : '2px solid transparent',
+        cnt: hit > 0 ? String(hit) : '',
+      });
+    }
+    const top = streakRows.length ? streakRows[0] : null;
+    const perfect = this.perfectStreak(H);
+    let weekJobs = 0;
+    for (let i = 0; i <= 6; i++) { const day = this.dayBack(i); const d = H[day] || {}; for (const uid in d) { if (d[uid] !== 'todo') weekJobs++; } }
+    const bestEver = streakRows.reduce((a, r) => Math.max(a, r.best), 0);
+    const anyStreak = !!(top && top.best > 0);
+
     return {
-      tabToday: s.tab === 'today', tabClock: s.tab === 'clock', tabApprovals: s.tab === 'approvals', tabSettings: s.tab === 'settings', tabTap: this.tabTap, goClock: this.goClock,
-      todayTint: s.tab === 'today' ? 'var(--blue-600)' : 'var(--gray-500)', clockTint: s.tab === 'clock' ? 'var(--blue-600)' : 'var(--gray-500)', apprTint: s.tab === 'approvals' ? 'var(--blue-600)' : 'var(--gray-500)', settingsTint: s.tab === 'settings' ? 'var(--blue-600)' : 'var(--gray-500)',
+      tabToday: s.tab === 'today', tabClock: s.tab === 'clock', tabStreaks: s.tab === 'streaks', tabApprovals: s.tab === 'approvals', tabSettings: s.tab === 'settings', tabTap: this.tabTap, goClock: this.goClock,
+      todayTint: s.tab === 'today' ? 'var(--blue-600)' : 'var(--gray-500)', clockTint: s.tab === 'clock' ? 'var(--blue-600)' : 'var(--gray-500)', streakTint: s.tab === 'streaks' ? 'var(--blue-600)' : 'var(--gray-500)', apprTint: s.tab === 'approvals' ? 'var(--blue-600)' : 'var(--gray-500)', settingsTint: s.tab === 'settings' ? 'var(--blue-600)' : 'var(--gray-500)',
+      mainRef: this.setMain,
       kidInitial: kid[0].toUpperCase(),
       dateLabel: new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }),
       remainLabel: remain ? remain + ' left today' : 'everything done',
@@ -2196,10 +2646,27 @@ class Component extends DCLogic {
       pendingOn: pend > 0, pendingText: '+' + this.fmt(pend) + ' waiting for approval', atCap, capNote: 'Maxed out — ' + this.fmt(cap) + ' total',
       usedOn: spent > 0, usedText: this.fmt(spent / 60) + ' played · ' + this.fmt(left / 60) + ' left' + (running ? ' · timer running' : ''),
       todo, todoEmpty: !todo.length, firstHint: !s.doneToday.length && todo.length > 0, hasDone: doneRows.length > 0, doneRows, earnedLabel: '+' + this.short(earnedSent),
-      cardDown: this.cardDown, cardMove: this.cardMove, cardUp: this.cardUp, cardCancel: this.cardCancel, undoDone: this.undoDone, sendReq: this.sendReq,
+      cardDown: this.cardDown, cardMove: this.cardMove, cardUp: this.cardUp, cardCancel: this.cardCancel, undoDone: this.undoDone, sendReq: this.sendReq, dropExtra: this.dropExtra,
       dragActive: !!s.dragId, dragX: s.dragX, dragY: s.dragY, dragName: dragC ? dragC.name : '', dragVal: dragC ? '+' + this.fmt(dragC.pts) : '', dragIconD: dragC ? (IC[dragC.icon] || '') : '',
-      zoneBg: s.overZone ? 'var(--blue-500)' : 'rgba(238,243,255,.95)', zoneBorder: s.overZone ? 'var(--blue-500)' : 'var(--blue-300)', zoneFg: s.overZone ? '#ffffff' : 'var(--blue-600)', zoneScale: s.overZone ? '1.03' : '1', zoneSub: s.overZone ? 'Let go!' : 'Bring it down here',
-      ghostRef: this.setGhost, zoneRef: this.setZone,
+      zoneBg: s.overZone ? 'var(--blue-500)' : 'rgba(238,243,255,.95)', zoneBorder: s.overZone ? 'var(--blue-500)' : 'var(--blue-300)', zoneFg: s.overZone ? '#ffffff' : 'var(--blue-600)', zoneScale: s.overZone ? '1.04' : '1',
+      zoneTitle: s.overZone ? 'Let go!' : 'Drop here — done!',
+      zoneSub: dragC ? (s.overZone ? dragC.name + ' · +' + this.fmt(dragC.pts) : 'Bring it down here') : 'Bring it down here',
+      ghostRef: this.setGhost, zoneRef: this.setZone, ghostOp: s.overZone ? '0.32' : '1',
+
+      // The + button
+      fabOn: s.tab === 'today' && !s.dragId, openAdd: this.openAdd,
+      addOpen: s.addOpen, closeAdd: this.closeAdd, submitAdd: this.submitAdd,
+      addName: s.addName, addNameChange: this.addNameChange, addNameKey: this.addNameKey,
+      addAction: s.addMode === 'did' ? 'Ask a parent' : 'Put it on my board',
+      addActionBg: String(s.addName || '').trim() ? 'var(--brand)' : 'var(--gray-300)',
+      addNote: s.addMode === 'did' ? 'It goes straight to Approvals — a parent says yes and the minutes land.' : 'It sits with today’s chores. Drag it down when it is done.',
+      pickAddMode: this.pickAddMode,
+      modeTodoBg: s.addMode === 'todo' ? 'var(--surface-card)' : 'transparent', modeTodoFg: s.addMode === 'todo' ? 'var(--text-primary)' : 'var(--text-tertiary)', modeTodoSh: s.addMode === 'todo' ? 'var(--shadow-xs)' : 'none',
+      modeDidBg: s.addMode === 'did' ? 'var(--surface-card)' : 'transparent', modeDidFg: s.addMode === 'did' ? 'var(--text-primary)' : 'var(--text-tertiary)', modeDidSh: s.addMode === 'did' ? 'var(--shadow-xs)' : 'none',
+      suggestions: SUGGESTIONS.map(n => ({ name: n, bg: s.addName === n ? 'var(--surface-brand-soft)' : 'var(--surface-sunken)', fg: s.addName === n ? 'var(--text-brand)' : 'var(--text-secondary)', bd: s.addName === n ? 'var(--teal-300)' : 'transparent' })),
+      pickSuggest: this.pickSuggest,
+      ptsChips: EXTRA_PTS.map(p => ({ p: String(p), lbl: this.short(p), bg: s.addPts === p ? 'var(--brand)' : 'var(--surface-sunken)', fg: s.addPts === p ? '#ffffff' : 'var(--text-secondary)' })),
+      pickAddPts: this.pickAddPts,
       coopDone, coopNotDone: !coopDone, lockCoop: this.lockCoop,
       coopStreakLabel: s.coop.streak > 0 ? s.coop.streak + (s.coop.streak === 1 ? ' night' : ' nights in a row') : 'Start a streak tonight',
       coopSub: 'Every single night, before bed' + (s.settings.coopBonus ? ' · +' + this.fmt(s.settings.coopBonus) : ''),
@@ -2234,8 +2701,30 @@ class Component extends DCLogic {
       clkEarlyWaiting: earlyWaiting,
       clkEarlyOk: s.play.early === 'approved' && until > 0,
       clkEarlyOkText: 'A parent opened game time early at ' + this.tstr(s.play.apprTs || nowMs) + '.',
-      clkOut, clkOutText: 'Drag a chore into the Done zone and send it — approved minutes land here straight away.',
+      clkOut, clkOutText: 'Drag a chore into the Done zone — it asks a parent on the way, and approved minutes land here straight away.',
       clkLines, clkLeftLabel: this.fmt(left / 60),
+
+      // Streaks tab
+      streakRows, weekDots,
+      streakLede: anyStreak
+        ? 'A day counts the moment a job lands in the Done zone. Miss a day and the flame goes out.'
+        : 'Finish a chore today and the counting starts. Come back tomorrow and it is two.',
+      // Naming a chore that has never been done would read as a wrong answer
+      // rather than an empty one.
+      topName: top && top.cur > 0 ? top.name : 'Nothing going yet', topDays: top ? String(top.cur) : '0',
+      topUnit: top && top.cur === 1 ? 'day in a row' : 'days in a row',
+      topSub: !top || top.cur === 0
+        ? (bestEver > 0 ? 'Best run so far was ' + bestEver + (bestEver === 1 ? ' day' : ' days') + ' — start it again today.' : 'Finish anything today and the counting starts.')
+        : top.cur === 1 ? 'Day one. Do it again tomorrow and it is two.'
+        : top.cur >= top.best ? 'That is ' + kid + '’s best run yet — keep it alive.'
+        : 'Best run so far was ' + top.best + ' days.',
+      topTileBg: top && top.cur > 0 ? 'var(--surface-brand-soft)' : 'var(--gray-100)',
+      topTileFg: top && top.cur > 0 ? 'var(--brand)' : 'var(--gray-400)',
+      topTint: top && top.cur > 0 ? 'var(--text-brand)' : 'var(--text-tertiary)',
+      perfectLbl: String(perfect), perfectSub: perfect === 1 ? 'perfect day' : 'perfect days',   // a day with every chore on it
+      perfectNote: perfect > 0 ? 'A perfect day is every chore on the list. ' + kid + ' has ' + perfect + ' in a row.' : 'A perfect day is every chore on the list, coop aside.',
+      weekJobsLbl: String(weekJobs), bestEverLbl: String(bestEver),
+
       setLocked, setOpen: !setLocked,
       pinVal: s.pinVal, pinErr: s.pinErr, pinChange: this.pinChange, pinKey: this.pinKey, unlock: this.unlock,
       pinAskOpen: !!s.pinAsk, closePinAsk: this.closePinAsk, pinAskKey: this.pinAskKey, confirmPinAsk: this.confirmPinAsk,
@@ -2267,6 +2756,11 @@ Component.ICONS = {
   pencil: 'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4',
   calc: 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01',
   zap: 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z',
+  // A job the kid added with + — no chore row ever asks for this one, the
+  // board puts it on every extra so they read as theirs at a glance.
+  star: 'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z',
+  moon: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z',
+  flame: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z',
   // Clock-tab furniture, not chore icons — a sheet row never names these.
   clock: 'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
   lock: 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1z',
