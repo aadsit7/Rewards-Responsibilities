@@ -851,9 +851,12 @@ async function main() {
     const h = JSON.parse(be.doGet({ parameter: { action: 'history', days: '45' } }).getContent());
     check('ok', h.ok === true, h.error);
     eq('the window is what was asked for', h.days, 45);
-    eq('recent days are in', h.entries.map(e => e.date), [dayAgo(3), dayAgo(2), dayAgo(1)]);
-    eq('...and anything older is out', h.entries.length, 3);
+    const dishes = h.entries.filter(e => e.chore_id === 'dishes');
+    eq('recent days are in', dishes.map(e => e.date), [dayAgo(3), dayAgo(2), dayAgo(1)]);
+    eq('...and anything older is out', dishes.length, 3);
+    eq('...with the times they were done', dishes.map(e => e.completed_at), [dayAgo(3) + 'T17:00', dayAgo(2) + 'T17:00', dayAgo(1) + 'T17:00']);
     eq('the coop count rides along', h.coop.streak_nights, 4);
+    eq('...and so does the night itself', h.entries.filter(e => e.chore_id === COOP_ID).map(e => e.date), [today]);
 
     const dflt = JSON.parse(be.doGet({ parameter: { action: 'history' } }).getContent());
     eq('no days given falls back to the default window', dflt.days, 45);
@@ -1047,6 +1050,162 @@ async function main() {
     c.finishChore('dishes', 'hour');
     eq('...and today builds on it', c.streakOf(c.liveHist(), 'dishes').cur, 2);
     c.componentWillUnmount();
+  }
+
+  // The board is the family's record, not just its screen: anything anyone
+  // taps has to end up in the sheet, stamped, or a report is fiction and the
+  // other phone is wrong. This walks every change a person can make.
+  console.log('\nboard: every change reaches the sheet, with its time');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const c = new (loadBoard(be, []))({});
+    c.componentDidMount();
+    await settle();
+    const state = () => JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
+    const hist = () => JSON.parse(be.doGet({ parameter: { action: 'history' } }).getContent());
+    const at = v => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(v || ''));
+    const rowsOf = t => sheet.dump().filter(r => r[0] === t);
+    const col = (r, name) => r[COLS.indexOf(name)];
+    const act = id => state().activity.filter(x => x.chore_id === id)[0];
+
+    c.finishChore('dishes', 'hour');
+    await settle();
+    let a = act('dishes');
+    eq('a completion is on the sheet', a.status, 'sent');
+    check('...stamped when it was finished', at(a.completed_at), a.completed_at);
+    check('...and when it was asked about', at(a.sent_at), a.sent_at);
+    eq('...with nothing claimed about approval', a.approved_at, '');
+
+    c.askApprove(tap('dishes'));
+    c.pinChange({ target: { value: '1717' } });
+    c.confirmPinAsk();
+    await settle();
+    a = act('dishes');
+    eq('the approval is on the sheet', a.status, 'approved');
+    check('...stamped when it was signed off', at(a.approved_at), a.approved_at);
+    check('...without losing the earlier two', at(a.completed_at) && at(a.sent_at), a.completed_at + ' / ' + a.sent_at);
+
+    c.bumpRate({ currentTarget: { dataset: { k: 'base', d: '1' } } });
+    c.nameChange({ target: { value: 'Sawyer' } });
+    await settle();
+    eq('a settings change is on the sheet', state().config.base_minutes, 150);
+    const cfg = rowsOf('config').filter(r => r[1] === 'base_minutes')[0];
+    check('...stamped when it changed', at(col(cfg, 'completed_at')), String(col(cfg, 'completed_at')));
+
+    c.bumpChore({ currentTarget: { dataset: { id: 'dishes', field: 'pts', d: '1' } } });
+    await settle();
+    eq('a chore being re-valued is on the sheet', state().chores.filter(x => x.id === 'dishes')[0].minutes, 25);
+    const chore = rowsOf('chore').filter(r => r[1] === 'dishes')[0];
+    check('...stamped too', at(col(chore, 'completed_at')), String(col(chore, 'completed_at')));
+
+    c.lockCoop();
+    await settle();
+    eq('the coop streak is on the sheet', state().coop.streak_nights, 1);
+    const night = hist().entries.filter(e => e.chore_id === COOP_ID)[0];
+    check('...and so is the night itself', !!night, JSON.stringify(hist().entries));
+    check('...stamped when it was locked', at(night && night.completed_at), night && night.completed_at);
+    eq('...without ever reaching the chore list', state().activity.filter(x => x.chore_id === COOP_ID).length, 0);
+    eq('...or the board', c.state.extras.length, 0);
+
+    c.nowSec = () => 8 * 3600;
+    c.askEarly();
+    await settle();
+    let p = state().play;
+    eq('asking to start early is on the sheet', p.early, 'requested');
+    check('...stamped when it was asked', at(p.requested_at), p.requested_at);
+    c.askApproveEarly();
+    await settle();
+    p = state().play;
+    eq('the answer is on the sheet', p.early, 'approved');
+    check('...stamped when it was given', at(p.approved_at), p.approved_at);
+
+    c.startPlay();
+    await settle();
+    p = state().play;
+    eq('starting the timer is on the sheet', p.running, true);
+    check('...stamped to the second', /T\d{2}:\d{2}:\d{2}$/.test(p.run_started_at), p.run_started_at);
+    c.state.play = { ...c.state.play, runStart: Date.now() - 10 * 60000 };
+    c.stopPlay();
+    await settle();
+    p = state().play;
+    eq('pausing banks the minutes on the sheet', Math.round(p.used_seconds / 60), 10);
+    eq('...and stops the burn', p.running, false);
+    eq('...and the day is readable as history', hist().play.filter(x => x.date === today).length, 1);
+
+    c.openAdd();
+    c.addNameChange({ target: { value: 'Rake the leaves' } });
+    c.submitAdd();
+    await settle();
+    const extra = c.state.extras[0].uid;
+    a = act(extra);
+    eq('a job the kid invented is on the sheet', a.status, 'todo');
+    eq('...under the name they gave it', a.name, 'Rake the leaves');
+    check('...stamped when they added it', at(a.completed_at), a.completed_at);
+
+    c.finishChore(extra, 'hour');
+    await settle();
+    eq('finishing it is on the sheet', act(extra).status, 'sent');
+    c.undoDone(tap(extra));
+    await settle();
+    eq('taking it back is on the sheet', act(extra).status, 'todo');
+    c.dropExtra(tap(extra));
+    await settle();
+    eq('removing it takes the row with it', state().activity.filter(x => x.chore_id === extra).length, 0);
+
+    c.undoDone(tap('dishes'));
+    await settle();
+    eq('undoing a chore removes its row', state().activity.filter(x => x.chore_id === 'dishes').length, 0);
+
+    eq('and nothing at all is left waiting to be saved', c.state.queued, 0);
+    eq('...with the connection reading as healthy', c.state.sync.status, 'ok');
+    c.componentWillUnmount();
+  }
+
+  console.log('\nboard: two phones stay in step, and listen harder while someone waits');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const kid = new (loadBoard(be, []))({});
+    kid.componentDidMount();
+    await settle();
+    eq('a board with nothing outstanding polls gently', kid.anyWaiting(), false);
+
+    kid.finishChore('dishes', 'hour');
+    eq('...and listens hard the moment a request is waiting', kid.anyWaiting(), true);
+    await settle();
+
+    const parent = new (loadBoard(be, []))({});   // separate localStorage
+    parent.componentDidMount();
+    await settle();
+    eq('the parent phone picks the request up', parent.state.doneMeta.dishes.status, 'sent');
+    eq('...and starts listening hard as well', parent.anyWaiting(), true);
+
+    parent.askApprove(tap('dishes'));
+    parent.pinChange({ target: { value: '1717' } });
+    parent.confirmPinAsk();
+    await settle();
+    await kid.doSync(true);
+    eq('the kid picks the approval back up', kid.state.doneMeta.dishes.status, 'approved');
+    eq('...and the minutes with it', kid.approvedMin(), 20);
+    eq('...and both go quiet again', [kid.anyWaiting(), parent.anyWaiting()], [false, false]);
+
+    parent.bumpRate({ currentTarget: { dataset: { k: 'cap', d: '1' } } });
+    parent.bumpChore({ currentTarget: { dataset: { id: 'dishes', field: 'pts', d: '1' } } });
+    await settle();
+    await kid.doSync(true);
+    eq('a settings change on one phone reaches the other', kid.state.settings.capMin, 270);
+    eq('...chore values too', kid.state.settings.chores.filter(x => x.uid === 'dishes')[0].pts, 25);
+
+    kid.lockCoop();
+    await settle();
+    await parent.doSync(true);
+    eq('the coop crosses over as well', parent.state.coop.streak, 1);
+    await parent.pullHistory(true);
+    eq('...and lands in the parent\'s streaks', parent.streakOf(parent.liveHist(), '__coop').cur, 1);
+
+    kid.componentWillUnmount();
+    parent.componentWillUnmount();
   }
 
   console.log(failures ? '\n' + failures + ' FAILING\n' : '\nall passing\n');

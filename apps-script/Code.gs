@@ -18,10 +18,14 @@
  * Ops the board sends:
  *   {t:'log',      date, choreId, mode, minutes, status, name, completedAt, sentAt, approvedAt}
  *   {t:'unlog',    date, choreId}
- *   {t:'coop',     date, streak}
+ *   {t:'coop',     date, streak, minutes, at}
  *   {t:'clearDay', date}
  *   {t:'play',     date, usedSec, running, runStartedAt, early, requestedAt, approvedAt}
- *   {t:'settings', config:{...}, chores:[{id, name, detail, icon, minutes, mastery_minutes, sort}]}
+ *   {t:'settings', at, config:{...}, chores:[{id, name, detail, icon, minutes, mastery_minutes, sort}]}
+ *
+ * Every op carries the time the thing happened, so the sheet is a record and
+ * not just a current-state mirror: completedAt / sentAt / approvedAt on a chore,
+ * `at` on a coop night or a settings change, runStartedAt on the game clock.
  *
  * Every op is an upsert or a delete keyed on the row's identity, so a retry
  * after a dropped connection re-applies cleanly instead of duplicating rows.
@@ -136,6 +140,10 @@ function readState(dateStr) {
       };
     } else if (type === 'activity_log') {
       if (normDate(r.date, b.tz) !== today) return;
+      // The coop's night is in the log for reporting, but the board draws it
+      // from coop_state — handing it back here would land it on the chore list
+      // as a job nobody recognises.
+      if (String(r.chore_id || '').trim() === COOP_CHORE_ID) return;
       activity.push({
         id: id, date: today, chore_id: String(r.chore_id || '').trim(),
         mode: String(r.mode || 'hour'), status: String(r.status || 'done'),
@@ -175,6 +183,7 @@ function readHistory(daysParam) {
   var today = Utilities.formatDate(now, b.tz, 'yyyy-MM-dd');
   var from = Utilities.formatDate(new Date(now.getTime() - (days - 1) * 86400000), b.tz, 'yyyy-MM-dd');
   var entries = [];
+  var play = [];
   var coop = { date: '', streak_nights: 0 };
 
   readRows(b.sh).forEach(function (r) {
@@ -182,22 +191,34 @@ function readHistory(daysParam) {
       coop = { date: normDate(r.date, b.tz), streak_nights: numOr(r.streak_nights, 0) };
       return;
     }
-    if (!isType(r, 'activity_log')) return;
+    var isPlay = isType(r, 'play_state');
+    if (!isPlay && !isType(r, 'activity_log')) return;
     var date = normDate(r.date, b.tz);
     // ISO dates sort as strings, so the window is a plain comparison.
     if (!date || date < from || date > today) return;
+    if (isPlay) {
+      // How much game time a day actually spent, which is the other half of
+      // any report about it: earned on one side, played on the other.
+      play.push({ date: date, used_seconds: Math.max(0, numOr(r.value, 0)) });
+      return;
+    }
     var choreId = String(r.chore_id || '').trim();
     if (!choreId) return;
     entries.push({
       date: date, chore_id: choreId,
       status: String(r.status || 'done').trim() || 'done',
       mode: String(r.mode || 'hour'), minutes: numOr(r.minutes, 0),
-      name: String(r.name || '')
+      name: String(r.name || ''),
+      completed_at: normStamp(r.completed_at, b.tz),
+      sent_at: normStamp(r.sent_at, b.tz),
+      approved_at: normStamp(r.approved_at, b.tz)
     });
   });
 
-  entries.sort(function (a, z) { return a.date < z.date ? -1 : a.date > z.date ? 1 : 0; });
-  return { ok: true, from: from, to: today, days: days, entries: entries, coop: coop };
+  var byDate = function (a, z) { return a.date < z.date ? -1 : a.date > z.date ? 1 : 0; };
+  entries.sort(byDate);
+  play.sort(byDate);
+  return { ok: true, from: from, to: today, days: days, entries: entries, play: play, coop: coop };
 }
 
 // ── Write ───────────────────────────────────────────────────────────────────
@@ -247,10 +268,14 @@ function opClearDay(b, op) {
   return {
     t: 'clearDay',
     // The day's clock goes with the day's chores — otherwise a cleared board
-    // would still insist the game time had been spent.
+    // would still insist the game time had been spent. The coop's night stays:
+    // clearing today's chores does not un-lock the coop, and coop_state would
+    // go on claiming the night anyway.
     removed: deleteWhere(b, function (r) {
-      return (isType(r, 'activity_log') || isType(r, 'play_state')) &&
-        normDate(r.date, b.tz) === date;
+      if (isType(r, 'play_state')) return normDate(r.date, b.tz) === date;
+      if (!isType(r, 'activity_log')) return false;
+      return normDate(r.date, b.tz) === date &&
+        String(r.chore_id || '').trim() !== COOP_CHORE_ID;
     })
   };
 }
@@ -274,22 +299,43 @@ function opPlay(b, op) {
   return { t: 'play', id: 'play_' + date, running: running, early: early };
 }
 
+/**
+ * Locking the coop writes two rows, on purpose:
+ *   coop_state    the running streak, which is what the board's Tonight card
+ *                 reads back
+ *   activity_log  the night itself, so a report can answer "which nights was
+ *                 it actually locked, and when" instead of only "how many in
+ *                 a row right now"
+ * readState hides that activity row from the board — the coop is its own card,
+ * not a draggable chore — but readHistory returns it like any other job.
+ */
 function opCoop(b, op) {
   var date = reqDate(op.date);
   var streak = Math.max(0, Math.round(numOr(op.streak, 0)));
+  var at = String(op.at || '');
   upsert(b, function (r) { return isType(r, 'coop_state'); },
-    { record_type: 'coop_state', id: 'coop', date: date, streak_nights: streak });
+    { record_type: 'coop_state', id: 'coop', date: date, streak_nights: streak, completed_at: at });
+  upsert(b, activityMatch(b, date, COOP_CHORE_ID), {
+    record_type: 'activity_log', id: date + '_' + COOP_CHORE_ID, date: date,
+    chore_id: COOP_CHORE_ID, minutes: numOr(op.minutes, 0), mode: 'hour',
+    // No parent signs off on the coop — locking it is the whole transaction.
+    status: 'approved', completed_at: at, sent_at: '', approved_at: at
+  });
   return { t: 'coop', date: date, streak_nights: streak };
 }
 
 function opSettings(b, op) {
   var cfg = op.config || {};
+  var at = String(op.at || '');
   var written = 0;
   CONFIG_KEYS.forEach(function (key) {
     if (!(key in cfg)) return;
+    // completed_at doubles as "when the board last wrote this row" on config
+    // and chore rows, the same way play_state reuses columns rather than
+    // growing the sheet. It is what makes a settings change auditable.
     var row = upsert(b, function (r) {
       return isType(r, 'config') && String(r.id || '').trim() === key;
-    }, { record_type: 'config', id: key, value: cfg[key] });
+    }, { record_type: 'config', id: key, value: cfg[key], completed_at: at });
     // A PIN is digits that must stay digits: 0717 as a number becomes 717.
     if (key === 'parent_pin') {
       var cell = b.sh.getRange(row, COLS.indexOf('value') + 1);
@@ -310,7 +356,7 @@ function opSettings(b, op) {
       detail: String(c.detail || ''), icon: String(c.icon || '') || 'dish',
       minutes: numOr(c.minutes, 0),
       mastery_minutes: c.mastery_minutes === '' || c.mastery_minutes == null ? '' : numOr(c.mastery_minutes, 0),
-      sort: numOr(c.sort, 999)
+      sort: numOr(c.sort, 999), completed_at: at
     });
   });
   // Chores are upserted, never pruned: a row the board does not know about
@@ -411,9 +457,15 @@ function normDate(v, tz) {
   return s;
 }
 
+/**
+ * Sheets turns a written timestamp into a real datetime cell, and formatting it
+ * back at minute resolution threw away the seconds a running game-time session
+ * is measured in — a pause picked up on the other phone would drift by up to a
+ * minute each time. Keep the seconds; anything reading these parses them.
+ */
 function normStamp(v, tz) {
   if (v === '' || v === null || v === undefined) return '';
-  if (isDate(v)) return Utilities.formatDate(v, tz, "yyyy-MM-dd'T'HH:mm");
+  if (isDate(v)) return Utilities.formatDate(v, tz, "yyyy-MM-dd'T'HH:mm:ss");
   return String(v).trim();
 }
 

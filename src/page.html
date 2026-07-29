@@ -1152,6 +1152,16 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
   </button>
 </header>
 
+<!-- The sheet is the family's record, so a board that has quietly stopped
+     writing to it must not look like a board that is fine. Sits under the
+     header on every tab, and says nothing at all while the sync is healthy. -->
+<sc-if value="{{saveWarn}}" hint-placeholder-val="{{false}}">
+  <button sc-camel-on-click="{{fixSync}}" style="flex:none;display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;border:none;border-bottom:1px solid {{saveBd}};background:{{saveBg}};color:{{saveFg}};padding:9px 16px;text-align:left;cursor:pointer;z-index:4" style-active="filter:brightness(.97)">
+    <svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 9v4M12 17h.01M10.363 3.591 2.257 17.125a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636-2.87L13.637 3.59a1.914 1.914 0 0 0-3.274 0z"></path></svg>
+    <span style="flex:1;font:600 12px 'Figtree',sans-serif;text-wrap:pretty">{{saveWarnText}}</span>
+  </button>
+</sc-if>
+
 <main ref="{{mainRef}}" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px calc(var(--tabbar-height,56px) + var(--safe-bottom,0px) + 130px)">
 
 <sc-if value="{{tabToday}}" hint-placeholder-val="{{true}}">
@@ -1800,7 +1810,11 @@ const LS_STATE = 'adsit-chore-board-v2';
 const LS_OUTBOX = 'adsit-chore-board-outbox-v1';
 const LS_API = 'adsit-chore-board-api';
 const LS_HIST = 'adsit-chore-board-history-v1';
-const POLL_MS = 45000;   // pick up another device's approvals while visible
+const POLL_MS = 45000;   // pick up another device's work while visible
+// …but while a request is sitting between two people — the kid waiting on a
+// yes, the parent waiting for the chore to show up — a 45 second round trip
+// reads as broken. Poll hard for exactly as long as someone is waiting.
+const POLL_HOT_MS = 10000;
 const RETRY_MS = 30000;  // re-try a failed push
 const OUTBOX_MAX = 250;
 const TICK_MS = 1000;    // the Clock tab counts in seconds
@@ -1825,8 +1839,10 @@ const GHOST_DX = 125, GHOST_DY = 54;
 const HIST_DAYS = 45;    // how far back streaks count
 const HIST_MS = 300000;  // …and how often the window is re-read
 // The coop is its own card rather than a chore row, so its streak needs a key
-// that no chore id can take.
+// that no chore id can take. In the sheet the night is logged under the id the
+// backend reserves for it, and the two are mapped on the way in.
 const COOP_UID = '__coop';
+const COOP_SHEET_ID = 'chicken-coop';
 const DAY_MS = 86400000;
 // A job the kid added with + is stamped with the moment it was made, which is
 // unique enough for one board and readable in the sheet.
@@ -1864,7 +1880,7 @@ class Component extends DCLogic {
     this._onWake = () => { if (!document.hidden) this.doSync(true); };
     document.addEventListener('visibilitychange', this._onWake);
     window.addEventListener('online', this._onWake);
-    this._pollT = setInterval(this._onWake, POLL_MS);
+    this.schedulePoll();
     this._tickT = setInterval(this.tick, TICK_MS);
     if (url) this.setState({ sheetUrl: url }, () => this.doSync(true));
     else this.doSync(true);
@@ -1886,9 +1902,22 @@ class Component extends DCLogic {
       this.setState({ settings, today, doneToday: roll ? [] : (s.doneToday || []), doneMeta: roll ? {} : (s.doneMeta || {}), extras, coop, play });
     } catch (e) {}
   }
+  // Someone is mid-handoff: a chore is sent and not yet approved, or play has
+  // been asked for early. Both are two-device moments, and both end.
+  anyWaiting() {
+    const s = this.state;
+    for (const uid of s.doneToday) { if ((s.doneMeta[uid] || {}).status === 'sent') return true; }
+    return s.play.early === 'requested';
+  }
+  // A re-arming timeout rather than an interval, so the rate can follow the
+  // board instead of being fixed when the app opened.
+  schedulePoll() {
+    clearTimeout(this._pollT);
+    this._pollT = setTimeout(() => { if (this._onWake) this._onWake(); this.schedulePoll(); }, this.anyWaiting() ? POLL_HOT_MS : POLL_MS);
+  }
   componentWillUnmount() {
     clearTimeout(this._ft); clearTimeout(this._flushT); clearTimeout(this._retryT); clearTimeout(this._cfgT); clearTimeout(this._holdT);
-    clearInterval(this._pollT); clearInterval(this._tickT);
+    clearTimeout(this._pollT); clearInterval(this._tickT);
     this.lockScroll(false);
     if (this._onWake) { document.removeEventListener('visibilitychange', this._onWake); window.removeEventListener('online', this._onWake); }
   }
@@ -1941,6 +1970,9 @@ class Component extends DCLogic {
     this.setOutbox(this.outbox().filter(x => this.opKey(x) !== key).concat([op]));
     clearTimeout(this._flushT);
     this._flushT = setTimeout(() => this.push(), 300);
+    // This write may have just started — or ended — someone waiting on the
+    // other phone, so re-pick the polling rate now rather than a cycle later.
+    this.schedulePoll();
   }
   post(payload) {
     // text/plain keeps this a CORS "simple request": Apps Script web apps do
@@ -1985,7 +2017,7 @@ class Component extends DCLogic {
       .then(() => this.pull())
       .then(d => { this.applyRemote(d); this.setSync('ok', 'In sync — last checked ' + this.tstr(Date.now())); if (quiet !== true) this.poof('Sheet is up to date'); })
       .catch(err => { this.setSync('error', this.errText(err)); this.retryLater(); if (quiet !== true) this.poof('Could not reach the sheet'); })
-      .then(() => { this._busy = false; })
+      .then(() => { this._busy = false; this.schedulePoll(); })
       .then(() => this.pullHistory(false));
   }
   // Streaks move once a day, so the window rides along with a sync at most
@@ -2005,21 +2037,24 @@ class Component extends DCLogic {
   applyHistory(d) {
     const h = {}; for (const day in this.state.history) h[day] = { ...this.state.history[day] };
     for (const e of (d.entries || [])) {
-      const day = String(e.date || ''); const uid = String(e.chore_id || '');
+      const day = String(e.date || ''); let uid = String(e.chore_id || '');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !uid) continue;
       const status = String(e.status || 'done');
       if (status === 'todo') continue;   // asked for, never finished
+      if (uid === COOP_SHEET_ID) uid = COOP_UID;
       (h[day] || (h[day] = {}))[uid] = status;
     }
-    // The coop keeps a count rather than a row per night, so the nights it
-    // covers are filled back in from the streak it reports.
+    // Nights logged before the coop started writing a row of its own are only
+    // knowable from the streak counter, so they are filled back in — but never
+    // over a night the log itself has an answer for.
     const rc = d.coop || {};
     const last = String(rc.date || '');
     if (/^\d{4}-\d{2}-\d{2}$/.test(last)) {
       const nights = Math.max(0, Math.min(HIST_DAYS, this.num(rc.streak_nights, 0)));
       for (let i = 0; i < nights; i++) {
         const day = this.dstr(new Date(this.noon(last) - i * DAY_MS));
-        (h[day] || (h[day] = {}))[COOP_UID] = 'approved';
+        const row = h[day] || (h[day] = {});
+        if (!row[COOP_UID]) row[COOP_UID] = 'approved';
       }
     }
     this.setState({ history: this.trimHist(h) }, () => this.saveHist(this.state.history));
@@ -2067,7 +2102,9 @@ class Component extends DCLogic {
     const known = {}; for (const c of settings.chores) known[c.uid] = 1;
     for (const a of (d.activity || [])) {
       const uid = String(a.chore_id || '');
-      if (!uid || a.date !== today || seen[uid]) continue;
+      // The coop has its own card and its own record; a log row for it would
+      // otherwise be mistaken for a job nobody put on the list.
+      if (!uid || uid === COOP_SHEET_ID || a.date !== today || seen[uid]) continue;
       seen[uid] = 1;
       const pts = this.num(a.minutes, 0);
       // A row for something that is not on the chore list is a job the kid
@@ -2136,7 +2173,9 @@ class Component extends DCLogic {
       // typed straight into the sheet. The next read wins either way.
       if (!this._pulled) return;
       const s = this.state.settings; const p = n => (n < 10 ? '0' : '') + n;
-      this.queue({ t: 'settings', config: {
+      // `at` stamps every row this writes, so a settings change is auditable:
+      // the sheet shows what it is now and when it last moved.
+      this.queue({ t: 'settings', at: this.isoSec(Date.now()), config: {
         kid_name: s.kidName, parent_pin: s.pin, base_minutes: s.baseMin,
         start_time: p(Math.floor(s.startMin / 60)) + ':' + p(s.startMin % 60),
         cap_minutes: s.capMin, coop_bonus_minutes: s.coopBonus,
@@ -2303,7 +2342,9 @@ class Component extends DCLogic {
     const streak = s.coop.lastDate === yest ? s.coop.streak + 1 : 1;
     const b = s.settings.coopBonus;
     this.set2(st => ({ coop: { lastDate: st.today, streak } }));
-    this.queue({ t: 'coop', date: s.today, streak });
+    // The night goes into the log as well as the streak counter, so a report
+    // can say which nights and at what time, not just how many in a row.
+    this.queue({ t: 'coop', date: s.today, streak, minutes: b, at: this.isoSec(Date.now()) });
     this.markHist(COOP_UID, 'approved');
     this.poof(b ? '+' + this.fmt(b) + ' · Coop locked' : 'Coop locked');
   }
@@ -2422,6 +2463,13 @@ class Component extends DCLogic {
     this.setState({ sheetUrl: v, sync: { status: v ? 'idle' : 'off', msg: v ? 'Tap Sync now to connect' : 'No web app URL — paste one below' } });
   }
   syncNow = () => { this.doSync(false); }
+  // The banner is the one place a kid meets the sync, so tapping it has to do
+  // the useful thing: retry if there is somewhere to retry to, and otherwise
+  // take a parent to where the URL is entered.
+  fixSync = () => {
+    if (!this.apiUrl()) { this.setState({ tab: 'settings', pinAsk: null, pinVal: '', pinErr: false }); return; }
+    this.doSync(false);
+  }
   setGhost = (el) => { this._ghost = el; }
   setZone = (el) => { this._zone = el; this._zoneRect = null; }
   setMain = (el) => { this._main = el; }
@@ -2746,6 +2794,16 @@ class Component extends DCLogic {
       syncTint: SYNC_TINT[s.sync.status] || 'var(--gray-400)',
       syncSub: s.queued ? s.sync.msg + ' · ' + s.queued + (s.queued === 1 ? ' change waiting' : ' changes waiting') : s.sync.msg,
       syncNow: this.syncNow, sheetUrlVal: s.sheetUrl, sheetUrlChange: this.sheetUrlChange,
+
+      // 'syncing' and a briefly non-empty queue are the healthy case — the
+      // banner only speaks when the sheet is actually not being written to.
+      saveWarn: s.sync.status === 'error' || s.sync.status === 'off',
+      saveWarnText: s.sync.status === 'off'
+        ? 'Not connected to the Google Sheet — nothing is being saved. Tap to set it up.'
+        : 'Cannot reach the Google Sheet' + (s.queued ? ' · ' + s.queued + (s.queued === 1 ? ' change waiting' : ' changes waiting') : '') + '. Tap to try again.',
+      saveBg: s.sync.status === 'off' ? 'var(--warning-soft)' : 'var(--danger-soft)',
+      saveFg: s.sync.status === 'off' ? 'var(--amber-600)' : 'var(--red-600)',
+      saveBd: s.sync.status === 'off' ? 'var(--amber-500)' : 'var(--red-100)',
     };
   }
 }
