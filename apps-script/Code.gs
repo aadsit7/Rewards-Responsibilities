@@ -16,12 +16,18 @@
  * an application/json content type would trigger.
  *
  * Ops the board sends:
- *   {t:'log',      date, choreId, mode, minutes, status, name, completedAt, sentAt, approvedAt}
+ *   {t:'log',      date, choreId, mode, minutes, rewardKind, status, name, completedAt, sentAt, approvedAt}
  *   {t:'unlog',    date, choreId}
- *   {t:'coop',     date, streak}
+ *   {t:'coop',     date, streak, minutes, at}
  *   {t:'clearDay', date}
  *   {t:'play',     date, usedSec, running, runStartedAt, early, requestedAt, approvedAt}
- *   {t:'settings', config:{...}, chores:[{id, name, detail, icon, minutes, mastery_minutes, sort}]}
+ *   {t:'delChore', choreId}
+ *   {t:'settings', at, config:{...}, chores:[{id, name, detail, icon, minutes,
+ *                  mastery_minutes, sort, reward_kind, color, days, start_date, end_date}]}
+ *
+ * Every op carries the time the thing happened, so the sheet is a record and
+ * not just a current-state mirror: completedAt / sentAt / approvedAt on a chore,
+ * `at` on a coop night or a settings change, runStartedAt on the game clock.
  *
  * Every op is an upsert or a delete keyed on the row's identity, so a retry
  * after a dropped connection re-applies cleanly instead of duplicating rows.
@@ -31,9 +37,26 @@
 var SHEET_ID = '11mkT_zS7sVSk_MPmQp53CMuNti9sg6q-Qgc-pNw3Zuk';
 var TAB_NAME = 'Chore Board Database';
 
+/**
+ * Columns are append-only: a sheet written by an older version is widened in
+ * place by ensureWidth() and the new cells read as ''. Never reorder these.
+ *
+ * The last five arrived with rewards and scheduling:
+ *   reward_kind  'minutes' | 'money' — what `minutes` on this row means, since
+ *                a responsibility can pay game time or actual money
+ *   color        the tile colour on the board
+ *   days         which weekdays it is due, '0,1,2' with 0 = Sunday. Empty is
+ *                every day.
+ *   start_date   not on the board before this (homework starts when school does)
+ *   end_date     …and not after it
+ */
 var COLS = ['record_type', 'id', 'value', 'name', 'detail', 'icon', 'minutes',
   'mastery_minutes', 'sort', 'date', 'chore_id', 'mode', 'status',
-  'completed_at', 'sent_at', 'approved_at', 'streak_nights', 'notes'];
+  'completed_at', 'sent_at', 'approved_at', 'streak_nights', 'notes',
+  'reward_kind', 'color', 'days', 'start_date', 'end_date'];
+
+/** `minutes` holds the amount either way; this says what the amount is. */
+var REWARD_KINDS = ['minutes', 'money'];
 
 /** The coop is its own card in the app, not a draggable chore. */
 var COOP_CHORE_ID = 'chicken-coop';
@@ -119,7 +142,10 @@ function readState(dateStr) {
       chores.push({
         id: id, name: String(r.name || ''), detail: String(r.detail || ''),
         icon: String(r.icon || '') || 'dish', minutes: numOr(r.minutes, 0),
-        mastery_minutes: numOr(r.mastery_minutes, 0), sort: numOr(r.sort, 999)
+        mastery_minutes: numOr(r.mastery_minutes, 0), sort: numOr(r.sort, 999),
+        reward_kind: normKind(r.reward_kind), color: String(r.color || ''),
+        days: normDays(r.days), start_date: normDate(r.start_date, b.tz),
+        end_date: normDate(r.end_date, b.tz)
       });
     } else if (type === 'coop_state') {
       coop = { date: normDate(r.date, b.tz), streak_nights: numOr(r.streak_nights, 0) };
@@ -136,12 +162,16 @@ function readState(dateStr) {
       };
     } else if (type === 'activity_log') {
       if (normDate(r.date, b.tz) !== today) return;
+      // The coop's night is in the log for reporting, but the board draws it
+      // from coop_state — handing it back here would land it on the chore list
+      // as a job nobody recognises.
+      if (String(r.chore_id || '').trim() === COOP_CHORE_ID) return;
       activity.push({
         id: id, date: today, chore_id: String(r.chore_id || '').trim(),
         mode: String(r.mode || 'hour'), status: String(r.status || 'done'),
         // Only a kid-added job fills this in — a chore already has a name.
         name: String(r.name || ''),
-        minutes: numOr(r.minutes, 0),
+        minutes: numOr(r.minutes, 0), reward_kind: normKind(r.reward_kind),
         completed_at: normStamp(r.completed_at, b.tz),
         sent_at: normStamp(r.sent_at, b.tz),
         approved_at: normStamp(r.approved_at, b.tz)
@@ -175,6 +205,7 @@ function readHistory(daysParam) {
   var today = Utilities.formatDate(now, b.tz, 'yyyy-MM-dd');
   var from = Utilities.formatDate(new Date(now.getTime() - (days - 1) * 86400000), b.tz, 'yyyy-MM-dd');
   var entries = [];
+  var play = [];
   var coop = { date: '', streak_nights: 0 };
 
   readRows(b.sh).forEach(function (r) {
@@ -182,22 +213,34 @@ function readHistory(daysParam) {
       coop = { date: normDate(r.date, b.tz), streak_nights: numOr(r.streak_nights, 0) };
       return;
     }
-    if (!isType(r, 'activity_log')) return;
+    var isPlay = isType(r, 'play_state');
+    if (!isPlay && !isType(r, 'activity_log')) return;
     var date = normDate(r.date, b.tz);
     // ISO dates sort as strings, so the window is a plain comparison.
     if (!date || date < from || date > today) return;
+    if (isPlay) {
+      // How much game time a day actually spent, which is the other half of
+      // any report about it: earned on one side, played on the other.
+      play.push({ date: date, used_seconds: Math.max(0, numOr(r.value, 0)) });
+      return;
+    }
     var choreId = String(r.chore_id || '').trim();
     if (!choreId) return;
     entries.push({
       date: date, chore_id: choreId,
       status: String(r.status || 'done').trim() || 'done',
       mode: String(r.mode || 'hour'), minutes: numOr(r.minutes, 0),
-      name: String(r.name || '')
+      reward_kind: normKind(r.reward_kind), name: String(r.name || ''),
+      completed_at: normStamp(r.completed_at, b.tz),
+      sent_at: normStamp(r.sent_at, b.tz),
+      approved_at: normStamp(r.approved_at, b.tz)
     });
   });
 
-  entries.sort(function (a, z) { return a.date < z.date ? -1 : a.date > z.date ? 1 : 0; });
-  return { ok: true, from: from, to: today, days: days, entries: entries, coop: coop };
+  var byDate = function (a, z) { return a.date < z.date ? -1 : a.date > z.date ? 1 : 0; };
+  entries.sort(byDate);
+  play.sort(byDate);
+  return { ok: true, from: from, to: today, days: days, entries: entries, play: play, coop: coop };
 }
 
 // ── Write ───────────────────────────────────────────────────────────────────
@@ -210,6 +253,7 @@ function applyOp(b, op) {
   if (t === 'play') return opPlay(b, op);
   if (t === 'clearDay') return opClearDay(b, op);
   if (t === 'settings') return opSettings(b, op);
+  if (t === 'delChore') return opDelChore(b, op);
   throw new Error('Unknown op: ' + t);
 }
 
@@ -222,6 +266,7 @@ function opLog(b, op) {
     record_type: 'activity_log', id: date + '_' + choreId, date: date,
     chore_id: choreId, minutes: numOr(op.minutes, 0),
     mode: op.mode === 'mastery' ? 'mastery' : 'hour', status: status,
+    reward_kind: normKind(op.rewardKind),
     completed_at: String(op.completedAt || ''),
     sent_at: String(op.sentAt || ''),
     approved_at: String(op.approvedAt || '')
@@ -247,10 +292,14 @@ function opClearDay(b, op) {
   return {
     t: 'clearDay',
     // The day's clock goes with the day's chores — otherwise a cleared board
-    // would still insist the game time had been spent.
+    // would still insist the game time had been spent. The coop's night stays:
+    // clearing today's chores does not un-lock the coop, and coop_state would
+    // go on claiming the night anyway.
     removed: deleteWhere(b, function (r) {
-      return (isType(r, 'activity_log') || isType(r, 'play_state')) &&
-        normDate(r.date, b.tz) === date;
+      if (isType(r, 'play_state')) return normDate(r.date, b.tz) === date;
+      if (!isType(r, 'activity_log')) return false;
+      return normDate(r.date, b.tz) === date &&
+        String(r.chore_id || '').trim() !== COOP_CHORE_ID;
     })
   };
 }
@@ -274,22 +323,43 @@ function opPlay(b, op) {
   return { t: 'play', id: 'play_' + date, running: running, early: early };
 }
 
+/**
+ * Locking the coop writes two rows, on purpose:
+ *   coop_state    the running streak, which is what the board's Tonight card
+ *                 reads back
+ *   activity_log  the night itself, so a report can answer "which nights was
+ *                 it actually locked, and when" instead of only "how many in
+ *                 a row right now"
+ * readState hides that activity row from the board — the coop is its own card,
+ * not a draggable chore — but readHistory returns it like any other job.
+ */
 function opCoop(b, op) {
   var date = reqDate(op.date);
   var streak = Math.max(0, Math.round(numOr(op.streak, 0)));
+  var at = String(op.at || '');
   upsert(b, function (r) { return isType(r, 'coop_state'); },
-    { record_type: 'coop_state', id: 'coop', date: date, streak_nights: streak });
+    { record_type: 'coop_state', id: 'coop', date: date, streak_nights: streak, completed_at: at });
+  upsert(b, activityMatch(b, date, COOP_CHORE_ID), {
+    record_type: 'activity_log', id: date + '_' + COOP_CHORE_ID, date: date,
+    chore_id: COOP_CHORE_ID, minutes: numOr(op.minutes, 0), mode: 'hour',
+    // No parent signs off on the coop — locking it is the whole transaction.
+    status: 'approved', completed_at: at, sent_at: '', approved_at: at
+  });
   return { t: 'coop', date: date, streak_nights: streak };
 }
 
 function opSettings(b, op) {
   var cfg = op.config || {};
+  var at = String(op.at || '');
   var written = 0;
   CONFIG_KEYS.forEach(function (key) {
     if (!(key in cfg)) return;
+    // completed_at doubles as "when the board last wrote this row" on config
+    // and chore rows, the same way play_state reuses columns rather than
+    // growing the sheet. It is what makes a settings change auditable.
     var row = upsert(b, function (r) {
       return isType(r, 'config') && String(r.id || '').trim() === key;
-    }, { record_type: 'config', id: key, value: cfg[key] });
+    }, { record_type: 'config', id: key, value: cfg[key], completed_at: at });
     // A PIN is digits that must stay digits: 0717 as a number becomes 717.
     if (key === 'parent_pin') {
       var cell = b.sh.getRange(row, COLS.indexOf('value') + 1);
@@ -310,12 +380,33 @@ function opSettings(b, op) {
       detail: String(c.detail || ''), icon: String(c.icon || '') || 'dish',
       minutes: numOr(c.minutes, 0),
       mastery_minutes: c.mastery_minutes === '' || c.mastery_minutes == null ? '' : numOr(c.mastery_minutes, 0),
-      sort: numOr(c.sort, 999)
+      sort: numOr(c.sort, 999), completed_at: at,
+      reward_kind: normKind(c.reward_kind), color: String(c.color || ''),
+      days: normDays(c.days),
+      start_date: c.start_date ? reqDate(c.start_date) : '',
+      end_date: c.end_date ? reqDate(c.end_date) : ''
     });
   });
   // Chores are upserted, never pruned: a row the board does not know about
   // (the coop, or one a parent added mid-day) is left untouched.
   return { t: 'settings', config: written, chores: chores.length };
+}
+
+/**
+ * A parent taking a responsibility off the board. Only the definition goes —
+ * every activity_log row it ever produced stays, because a report about last
+ * month should not change because a chore was retired today.
+ */
+function opDelChore(b, op) {
+  var id = String(op.choreId || '').trim();
+  if (!id) throw new Error('delChore op is missing choreId');
+  if (id === COOP_CHORE_ID) throw new Error('The coop is its own card, not a chore row');
+  return {
+    t: 'delChore', id: id,
+    removed: deleteWhere(b, function (r) {
+      return isType(r, 'chore') && String(r.id || '').trim() === id;
+    })
+  };
 }
 
 function activityMatch(b, date, choreId) {
@@ -333,7 +424,28 @@ function book() {
   if (!ss) throw new Error('No spreadsheet — set SHEET_ID at the top of Code.gs');
   var sh = ss.getSheetByName(TAB_NAME);
   if (!sh) throw new Error('No tab named "' + TAB_NAME + '" in ' + ss.getName());
+  ensureWidth(sh);
   return { ss: ss, sh: sh, tz: ss.getSpreadsheetTimeZone() };
+}
+
+/**
+ * Grow a sheet written by an older version to the current column set, and name
+ * any header cell that is still blank. Columns are append-only, so this only
+ * ever adds on the right and never touches a cell that already says something —
+ * a tab a parent has been typing in keeps everything it had.
+ */
+function ensureWidth(sh) {
+  var need = COLS.length;
+  var have = sh.getMaxColumns();
+  if (have < need) sh.insertColumnsAfter(have, need - have);
+  var head = sh.getRange(1, 1, 1, need).getValues()[0];
+  var dirty = false;
+  for (var i = 0; i < need; i++) {
+    if (String(head[i] === undefined || head[i] === null ? '' : head[i]).trim() !== '') continue;
+    head[i] = COLS[i];
+    dirty = true;
+  }
+  if (dirty) sh.getRange(1, 1, 1, need).setValues([head]).setFontWeight('bold');
 }
 
 function readRows(sh) {
@@ -388,6 +500,29 @@ function pad2(n) {
   return (n < 10 ? '0' : '') + n;
 }
 
+function normKind(v) {
+  var s = String(v === null || v === undefined ? '' : v).trim().toLowerCase();
+  return REWARD_KINDS.indexOf(s) >= 0 ? s : 'minutes';
+}
+
+/**
+ * Weekdays as "0,1,2" with 0 = Sunday; empty means every day. Stored with the
+ * separators on purpose — Sheets would read a bare "0123456" as the number
+ * 123456 and quietly lose Sunday.
+ */
+function normDays(v) {
+  var raw = String(v === null || v === undefined ? '' : v);
+  var seen = {}, out = [];
+  for (var i = 0; i < raw.length; i++) {
+    var d = raw.charAt(i);
+    if (d < '0' || d > '6' || seen[d]) continue;
+    seen[d] = true;
+    out.push(d);
+  }
+  out.sort();
+  return out.length === 7 ? '' : out.join(',');
+}
+
 function numOr(v, dflt) {
   if (v === '' || v === null || v === undefined) return dflt;
   if (typeof v === 'number') return v;
@@ -411,9 +546,15 @@ function normDate(v, tz) {
   return s;
 }
 
+/**
+ * Sheets turns a written timestamp into a real datetime cell, and formatting it
+ * back at minute resolution threw away the seconds a running game-time session
+ * is measured in — a pause picked up on the other phone would drift by up to a
+ * minute each time. Keep the seconds; anything reading these parses them.
+ */
 function normStamp(v, tz) {
   if (v === '' || v === null || v === undefined) return '';
-  if (isDate(v)) return Utilities.formatDate(v, tz, "yyyy-MM-dd'T'HH:mm");
+  if (isDate(v)) return Utilities.formatDate(v, tz, "yyyy-MM-dd'T'HH:mm:ss");
   return String(v).trim();
 }
 
