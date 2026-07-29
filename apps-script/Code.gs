@@ -7,6 +7,7 @@
  * anything narrower makes the browser request fail before it reaches this code.
  *
  * Reads:   GET  ?action=state[&date=YYYY-MM-DD]  -> config, chores, coop, activity
+ *          GET  ?action=history[&days=N]         -> the window the Streaks tab counts
  *          GET  ?action=ping                     -> liveness check
  * Writes:  POST {"ops":[ ... ]}                  -> applied in order
  *
@@ -15,7 +16,7 @@
  * an application/json content type would trigger.
  *
  * Ops the board sends:
- *   {t:'log',      date, choreId, mode, minutes, status, completedAt, sentAt, approvedAt}
+ *   {t:'log',      date, choreId, mode, minutes, status, name, completedAt, sentAt, approvedAt}
  *   {t:'unlog',    date, choreId}
  *   {t:'coop',     date, streak}
  *   {t:'clearDay', date}
@@ -38,7 +39,16 @@ var COLS = ['record_type', 'id', 'value', 'name', 'detail', 'icon', 'minutes',
 var COOP_CHORE_ID = 'chicken-coop';
 var CONFIG_KEYS = ['kid_name', 'parent_pin', 'base_minutes', 'start_time',
   'cap_minutes', 'coop_bonus_minutes'];
-var STATUSES = ['done', 'sent', 'approved'];
+
+/**
+ * 'todo' is a job the kid asked for with the + button and has not finished
+ * yet: it is on today's board and in the sheet, but it has earned nothing and
+ * it does not count towards a streak. The other three are the usual journey.
+ */
+var STATUSES = ['todo', 'done', 'sent', 'approved'];
+
+/** How far back ?action=history looks when the caller does not say. */
+var HISTORY_DAYS = 45;
 
 /**
  * One play_state row per day holds the game-time clock. It reuses the existing
@@ -60,6 +70,7 @@ function doGet(e) {
     var p = (e && e.parameter) || {};
     var action = p.action || 'state';
     if (action === 'ping') return json({ ok: true, pong: true, tab: TAB_NAME });
+    if (action === 'history') return json(readHistory(p.days));
     if (action !== 'state') throw new Error('Unknown action: ' + action);
     return json(readState(p.date || ''));
   } catch (err) {
@@ -128,6 +139,8 @@ function readState(dateStr) {
       activity.push({
         id: id, date: today, chore_id: String(r.chore_id || '').trim(),
         mode: String(r.mode || 'hour'), status: String(r.status || 'done'),
+        // Only a kid-added job fills this in — a chore already has a name.
+        name: String(r.name || ''),
         minutes: numOr(r.minutes, 0),
         completed_at: normStamp(r.completed_at, b.tz),
         sent_at: normStamp(r.sent_at, b.tz),
@@ -150,6 +163,43 @@ function blankPlay() {
   };
 }
 
+/**
+ * Every activity row in the last N days, which is all the Streaks tab needs to
+ * count consecutive days. It is deliberately separate from readState: the board
+ * pulls state every 45 seconds and this only when a day rolls or the tab opens.
+ */
+function readHistory(daysParam) {
+  var b = book();
+  var now = new Date();
+  var days = Math.max(1, Math.min(370, Math.round(numOr(daysParam, HISTORY_DAYS))));
+  var today = Utilities.formatDate(now, b.tz, 'yyyy-MM-dd');
+  var from = Utilities.formatDate(new Date(now.getTime() - (days - 1) * 86400000), b.tz, 'yyyy-MM-dd');
+  var entries = [];
+  var coop = { date: '', streak_nights: 0 };
+
+  readRows(b.sh).forEach(function (r) {
+    if (isType(r, 'coop_state')) {
+      coop = { date: normDate(r.date, b.tz), streak_nights: numOr(r.streak_nights, 0) };
+      return;
+    }
+    if (!isType(r, 'activity_log')) return;
+    var date = normDate(r.date, b.tz);
+    // ISO dates sort as strings, so the window is a plain comparison.
+    if (!date || date < from || date > today) return;
+    var choreId = String(r.chore_id || '').trim();
+    if (!choreId) return;
+    entries.push({
+      date: date, chore_id: choreId,
+      status: String(r.status || 'done').trim() || 'done',
+      mode: String(r.mode || 'hour'), minutes: numOr(r.minutes, 0),
+      name: String(r.name || '')
+    });
+  });
+
+  entries.sort(function (a, z) { return a.date < z.date ? -1 : a.date > z.date ? 1 : 0; });
+  return { ok: true, from: from, to: today, days: days, entries: entries, coop: coop };
+}
+
 // ── Write ───────────────────────────────────────────────────────────────────
 
 function applyOp(b, op) {
@@ -168,14 +218,20 @@ function opLog(b, op) {
   var choreId = String(op.choreId || '').trim();
   if (!choreId) throw new Error('log op is missing choreId');
   var status = STATUSES.indexOf(op.status) >= 0 ? op.status : 'done';
-  upsert(b, activityMatch(b, date, choreId), {
+  var patch = {
     record_type: 'activity_log', id: date + '_' + choreId, date: date,
     chore_id: choreId, minutes: numOr(op.minutes, 0),
     mode: op.mode === 'mastery' ? 'mastery' : 'hour', status: status,
     completed_at: String(op.completedAt || ''),
     sent_at: String(op.sentAt || ''),
     approved_at: String(op.approvedAt || '')
-  });
+  };
+  // A kid-added job has no chore row to read its name from, so it carries one.
+  // Left out entirely for a normal chore, which keeps the column free.
+  if (op.name !== undefined && op.name !== null && String(op.name) !== '') {
+    patch.name = String(op.name);
+  }
+  upsert(b, activityMatch(b, date, choreId), patch);
   return { t: 'log', id: date + '_' + choreId, status: status };
 }
 
