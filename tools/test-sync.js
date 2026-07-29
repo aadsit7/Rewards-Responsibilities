@@ -144,8 +144,12 @@ function loadBackend(sheet) {
     },
     Utilities: {
       // Only the patterns Code.gs actually asks for. Dates are already local
-      // in this harness, so no zone shifting is needed.
+      // in this harness, so no zone shifting is needed — but the zone argument
+      // is checked the way the real Utilities.formatDate checks it, because a
+      // deployment whose spreadsheet could not name its timezone once took the
+      // whole API down and a laxer fake would have let that slip through here.
       formatDate(d, tz, f) {
+        if (typeof tz !== 'string' || tz === '') throw new Error('Invalid argument: timeZone. Should be of type: String');
         const out = pad(d.getMonth() + 1) + '/' + pad(d.getDate());
         if (f === 'yyyy-MM-dd') return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
         if (f === 'HH:mm') return pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -278,6 +282,28 @@ async function main() {
     check('ping', JSON.parse(be.doGet({ parameter: { action: 'ping' } }).getContent()).pong === true);
     const bad = JSON.parse(be.doGet({ parameter: { action: 'nope' } }).getContent());
     check('unknown action is reported, not thrown', bad.ok === false && /Unknown action/.test(bad.error), bad.error);
+  }
+
+  console.log('\nbackend: a spreadsheet that cannot name its timezone still answers');
+  {
+    // The production failure this guards: every read and write died with
+    // "Invalid argument: timeZone. Should be of type: String" before touching
+    // the sheet, on every device at once.
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const noTz = Object.assign(makeBook(sheet), { getSpreadsheetTimeZone: () => undefined });
+    be.SpreadsheetApp.openById = () => noTz;
+    be.SpreadsheetApp.getActive = () => noTz;
+    be.Session.getScriptTimeZone = () => undefined;
+    const s = JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
+    check('state still answers', s.ok === true, s.error);
+    eq('fell back to UTC', s.timezone, 'Etc/UTC');
+    eq('rows still read', s.chores.map(c => c.id), ['dishes', 'math']);
+    const r = JSON.parse(be.doPost({ postData: { contents: JSON.stringify({ ops: [{ t: 'log', date: today, choreId: 'dishes', mode: 'hour', minutes: 20, status: 'done', completedAt: today + 'T16:45' }] }) } }).getContent());
+    check('writes still land', r.ok === true, r.error);
+    const h = JSON.parse(be.doGet({ parameter: { action: 'history', days: 7 } }).getContent());
+    check('history still answers', h.ok === true, h.error);
+    eq('the write is in it', h.entries.map(e => e.chore_id), ['dishes']);
   }
 
   console.log('\nbackend: ops are upserts');
@@ -587,6 +613,8 @@ async function main() {
     eq('two changes waiting', c.state.queued, 2);
     eq('status shows the problem', c.state.sync.status, 'error');
     check('error names the likely cause', /Cannot reach the web app/.test(c.state.sync.msg), c.state.sync.msg);
+    eq('a dead network reads as a network problem', c.state.sync.kind, 'net');
+    check('the banner says cannot reach', /Cannot reach the Google Sheet/.test(c.renderVals().saveWarnText), c.renderVals().saveWarnText);
 
     // A pull while writes are pending must not roll the board back.
     await c.doSync(true);
@@ -643,6 +671,34 @@ async function main() {
     check('message points at the deployment', /did not return JSON/.test(c.state.sync.msg), c.state.sync.msg);
     c.finishChore('dishes', 'hour');
     eq('the board still works offline', c.state.doneToday, ['dishes']);
+    c.componentWillUnmount();
+  }
+
+  console.log('\nboard: a web app running old code is named, not called unreachable');
+  {
+    // What the phones actually showed for a day: the deployment was reachable
+    // and answering — with the old code's timezone error — while the banner
+    // blamed the connection. The server's word has to reach the person, along
+    // with the one action that fixes it.
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const Component = loadBoard(be, []);
+    const c = new Component({});
+    c.componentDidMount();
+    await settle();
+    const stale = '{"ok":false,"error":"Invalid argument: timeZone. Should be of type: String"}';
+    c.post = () => Promise.resolve(stale).then(t => c.parse(t));
+    c.pull = () => Promise.resolve(stale).then(t => c.parse(t));
+    c.finishChore('dishes', 'hour');
+    await settle();
+    eq('status is error', c.state.sync.status, 'error');
+    eq('a server that answered is not a network problem', c.state.sync.kind, 'server');
+    check('message names the cure', /old code|deploy/i.test(c.state.sync.msg), c.state.sync.msg);
+    check('…and keeps the server\'s own words', /timeZone/.test(c.state.sync.msg), c.state.sync.msg);
+    const banner = c.renderVals().saveWarnText;
+    check('the banner blames the web app, not the connection', /hit an error/.test(banner) && !/Cannot reach/.test(banner), banner);
+    check('the tap still retries', /Tap to try again/.test(banner), banner);
+    check('the change is still queued for after the re-deploy', c.state.queued === 1, String(c.state.queued));
     c.componentWillUnmount();
   }
 
