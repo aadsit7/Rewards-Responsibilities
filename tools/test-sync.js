@@ -22,7 +22,11 @@ const ROOT = path.join(__dirname, '..');
 const TZ = 'America/Chicago';
 const COLS = ['record_type', 'id', 'value', 'name', 'detail', 'icon', 'minutes',
   'mastery_minutes', 'sort', 'date', 'chore_id', 'mode', 'status',
-  'completed_at', 'sent_at', 'approved_at', 'streak_nights', 'notes'];
+  'completed_at', 'sent_at', 'approved_at', 'streak_nights', 'notes',
+  'reward_kind', 'color', 'days', 'start_date', 'end_date'];
+// What a sheet written before the reward/schedule columns existed looks like,
+// so the migration is exercised rather than assumed.
+const OLD_COLS = COLS.slice(0, 18);
 
 let failures = 0;
 function check(label, ok, detail) {
@@ -54,8 +58,11 @@ function coerce(v, format) {
   return s;
 }
 
-function makeSheet(name, rows) {
+function makeSheet(name, rows, maxCols) {
   const grid = rows.map(r => r.slice());
+  // A real grid is 26 columns wide whatever the header row says; a tab someone
+  // has trimmed is narrower, and that is the case ensureWidth has to grow.
+  let cols = maxCols === undefined ? 26 : maxCols;
   const fmt = {};                       // "row,col" -> number format
   const key = (r, c) => r + ',' + c;
   const cell = (r, c) => {
@@ -66,6 +73,8 @@ function makeSheet(name, rows) {
   };
   return {
     getName: () => name,
+    getMaxColumns: () => cols,
+    insertColumnsAfter: (after, howMany) => { cols = Math.max(cols, after + howMany); },
     getLastRow: () => {
       for (let r = grid.length; r >= 1; r--) {
         if (grid[r - 1].some(v => v !== '' && v !== null && v !== undefined)) return r;
@@ -1205,6 +1214,142 @@ async function main() {
     eq('...and lands in the parent\'s streaks', parent.streakOf(parent.liveHist(), '__coop').cur, 1);
 
     kid.componentWillUnmount();
+    parent.componentWillUnmount();
+  }
+
+  console.log('\nbackend: a sheet from before the reward columns is grown, not broken');
+  {
+    // Exactly what a live tab looks like today: 18 named columns in an 18-wide
+    // grid, with rows a parent has been typing in.
+    const sheet = makeSheet('Chore Board Database', [
+      OLD_COLS.slice(),
+      OLD_COLS.map((c, i) => (i === 0 ? 'config' : i === 1 ? 'base_minutes' : i === 2 ? 120 : '')),
+      OLD_COLS.map((c, i) => (i === 0 ? 'chore' : i === 1 ? 'dishes' : i === 3 ? 'Dishes' : i === 6 ? 20 : i === 17 ? 'keep me' : '')),
+    ], 18);
+    const be = loadBackend(sheet);
+    const s = JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
+    check('it still reads', s.ok === true, s.error);
+    eq('the grid was widened', sheet.getMaxColumns(), COLS.length);
+    eq('the new headers were named', sheet.dump()[0].slice(18), COLS.slice(18));
+    eq('the old ones were left alone', sheet.dump()[0].slice(0, 18), OLD_COLS);
+    eq('a chore with no reward column defaults to game time', s.chores[0].reward_kind, 'minutes');
+    eq('...and to every day', s.chores[0].days, '');
+    eq('what was already there survived', s.config.base_minutes, 120);
+    eq('...including the notes', sheet.dump()[2][COLS.indexOf('notes')], 'keep me');
+  }
+
+  console.log('\nboard: a responsibility can pay money instead of game time');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const c = new (loadBoard(be, []))({});
+    c.componentDidMount();
+    await settle();
+    const state = () => JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
+
+    c.choreKind({ currentTarget: { dataset: { id: 'dishes', k: 'money' } } });
+    eq('switching to money resets the amount to a sane one', c.state.settings.chores[0].pts, 1);
+    c.bumpChore({ currentTarget: { dataset: { id: 'dishes', field: 'pts', d: '1' } } });
+    eq('...and steps in quarters', c.state.settings.chores[0].pts, 1.25);
+    await settle();
+    let ch = state().chores.filter(x => x.id === 'dishes')[0];
+    eq('the sheet knows what it pays', ch.reward_kind, 'money');
+    eq('...and how much', ch.minutes, 1.25);
+
+    c.finishChore('dishes', 'hour');
+    eq('finishing it earns money, not minutes', c.state.doneMeta.dishes.kind, 'money');
+    c.askApprove(tap('dishes'));
+    c.pinChange({ target: { value: '1717' } });
+    c.confirmPinAsk();
+    eq('the money is credited', c.approvedCash(), 1.25);
+    eq('...and no game time is', c.approvedMin(), 0);
+    let v = c.renderVals();
+    eq('the Today card shows it', [v.cashOn, v.cashBig], [true, '$1.25']);
+    eq('...and the reward pill reads in dollars', v.doneRows.length, 1);
+    await settle();
+    eq('the log row says which kind it was', state().activity[0].reward_kind, 'money');
+
+    // A money job must never stretch the game-time allowance.
+    c.nowSec = () => 17 * 3600;
+    eq('the clock is untouched by money', Math.round(c.leftSec() / 60), 120);
+
+    c.openAdd();
+    c.pickAddKind({ currentTarget: { dataset: { k: 'money' } } });
+    eq('the + button offers dollar amounts', c.renderVals().ptsChips.map(x => x.lbl), ['$0.25', '$0.50', '$1', '$2', '$5']);
+    c.pickAddPts({ currentTarget: { dataset: { p: '2' } } });
+    c.addNameChange({ target: { value: 'Wash the car' } });
+    c.submitAdd();
+    const uid = c.state.extras.filter(x => x.name === 'Wash the car')[0].uid;
+    eq('a kid-added job can ask for money too', c.state.extras.filter(x => x.uid === uid)[0].kind, 'money');
+    await settle();
+    eq('...and the sheet records that', state().activity.filter(a => a.chore_id === uid)[0].reward_kind, 'money');
+    c.componentWillUnmount();
+  }
+
+  console.log('\nboard: a parent can add, schedule and retire responsibilities');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const c = new (loadBoard(be, []))({});
+    c.componentDidMount();
+    await settle();
+    const state = () => JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
+    const dow = n => String(new Date(c.noon(c.dayBack(n))).getDay());
+
+    c.addChore();
+    const uid = c.state.settings.chores[c.state.settings.chores.length - 1].uid;
+    eq('a new responsibility appears', c.state.settings.chores.length, 3);
+    eq('...and opens for editing', c.state.editUid, uid);
+    c.choreName({ currentTarget: { dataset: { id: uid } }, target: { value: 'Practice piano' } });
+    c.choreSub({ currentTarget: { dataset: { id: uid } }, target: { value: '20 minutes' } });
+    c.choreColor({ currentTarget: { dataset: { id: uid, color: 'pink' } } });
+    c.choreIcon({ currentTarget: { dataset: { id: uid, icon: 'music' } } });
+    await settle();
+    let row = state().chores.filter(x => x.id === uid)[0];
+    eq('it reaches the sheet', [row.name, row.detail], ['Practice piano', '20 minutes']);
+    eq('...with how it should look', [row.color, row.icon], ['pink', 'music']);
+
+    // Only on the days it is due.
+    c.choreDay({ currentTarget: { dataset: { id: uid, dow: '0' } } });
+    eq('un-ticking a day narrows it', c.state.settings.chores[2].days, '1,2,3,4,5,6');
+    c.editChore(uid, { days: '1,3,5' });
+    eq('Monday, Wednesday, Friday', c.scheduleLabel(c.state.settings.chores[2]), 'Mon, Wed, Fri');
+    await settle();
+    eq('the schedule is on the sheet', state().chores.filter(x => x.id === uid)[0].days, '1,3,5');
+
+    c.editChore(uid, { days: dow(0) });
+    eq('a job due today is on the board', c.renderVals().todo.some(t => t.uid === uid), true);
+    c.editChore(uid, { days: dow(1) });
+    eq('...and one due yesterday is not', c.renderVals().todo.some(t => t.uid === uid), false);
+
+    // Homework that does not start until school does.
+    c.editChore(uid, { days: '', start: '2099-09-01' });
+    eq('a start date keeps it off the board until then', c.renderVals().todo.some(t => t.uid === uid), false);
+    check('...and says when it begins', /^Every day · from /.test(c.scheduleLabel(c.state.settings.chores[2])), c.scheduleLabel(c.state.settings.chores[2]));
+    c.editChore(uid, { start: '2020-01-01', end: '2020-06-01' });
+    eq('an end date takes it off again', c.renderVals().todo.some(t => t.uid === uid), false);
+    c.editChore(uid, { start: '', end: '' });
+    eq('clearing both puts it back', c.renderVals().todo.some(t => t.uid === uid), true);
+
+    // A day it was never due cannot break its streak.
+    c.editChore(uid, { days: dow(1) });
+    const job = c.state.settings.chores[2];
+    c.markHist(uid, 'approved');
+    // Done on a day it was not even due — that still counts.
+    eq('doing it early counts anyway', c.streakOf(c.liveHist(), uid, job).cur, 1);
+    eq('...and days off are drawn as neither done nor missed', c.streakOf(c.liveHist(), uid, job).week.filter(x => x === 'na').length, 5);
+    eq('...leaving only the day it was actually due as missed', c.streakOf(c.liveHist(), uid, job).week.filter(x => x === 'off').length, 1);
+
+    c.delChore({ currentTarget: { dataset: { id: uid } } });
+    eq('removing it takes it off the list', c.state.settings.chores.length, 2);
+    await settle();
+    eq('...and out of the sheet', state().chores.filter(x => x.id === uid).length, 0);
+
+    const parent = new (loadBoard(be, []))({});   // separate localStorage
+    parent.componentDidMount();
+    await settle();
+    eq('the other phone agrees', parent.state.settings.chores.map(x => x.uid), ['dishes', 'math']);
+    c.componentWillUnmount();
     parent.componentWillUnmount();
   }
 
