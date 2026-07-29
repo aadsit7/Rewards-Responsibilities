@@ -2243,7 +2243,7 @@ class Component extends DCLogic {
     this._busy = true; this.setSync('syncing', 'Saving to the sheet…');
     return this.flush()
       .then(() => this.setSync('ok', 'Saved to the sheet'))
-      .catch(err => { this.setSync('error', this.errText(err)); this.retryLater(); })
+      .catch(err => { this.syncFail(err); this.retryLater(); })
       .then(() => { this._busy = false; });
   }
   doSync(quiet) {
@@ -2253,7 +2253,7 @@ class Component extends DCLogic {
     return this.flush()
       .then(() => this.pull())
       .then(d => { this.applyRemote(d); this.setSync('ok', 'In sync — last checked ' + this.tstr(Date.now())); if (quiet !== true) this.poof('Sheet is up to date'); })
-      .catch(err => { this.setSync('error', this.errText(err)); this.retryLater(); if (quiet !== true) this.poof('Could not reach the sheet'); })
+      .catch(err => { this.syncFail(err); this.retryLater(); if (quiet !== true) this.poof(this.netErr(err) ? 'Could not reach the sheet' : 'The sheet\'s web app hit an error'); })
       .then(() => { this._busy = false; this.schedulePoll(); })
       .then(() => this.pullHistory(false));
   }
@@ -2301,11 +2301,21 @@ class Component extends DCLogic {
     this.setState({ history: this.trimHist(h), cashDays: cash }, () => { this.saveHist(this.state.history); this.saveCash(this.state.cashDays); });
   }
   retryLater() { clearTimeout(this._retryT); this._retryT = setTimeout(() => this.push(), RETRY_MS); }
-  setSync(status, msg) { this.setState({ sync: { status, msg } }); }
+  setSync(status, msg, kind) { this.setState({ sync: { status, msg, kind: kind || '' } }); }
+  // A server that answered — even with a failure — is a different problem from
+  // a server that could not be reached, and the banner has to say which:
+  // "cannot reach" sends a parent off to check the wifi when the fix is a
+  // re-deploy, and it cost a day of the board silently not saving.
+  netErr(err) { return /failed to fetch|networkerror|load failed/i.test((err && err.message) || String(err)); }
+  syncFail(err) { this.setSync('error', this.errText(err), this.netErr(err) ? 'net' : 'server'); }
   errText(err) {
     const m = (err && err.message) || String(err);
     // A cross-origin failure surfaces as a bare TypeError with no detail.
-    if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Cannot reach the web app — check the URL and that it is shared with "Anyone"';
+    if (this.netErr(err)) return 'Cannot reach the web app — check the URL and that it is shared with "Anyone"';
+    // These only come out of a deployment running an older Code.gs than this
+    // board expects — name the cure, because "timeZone" means nothing on a
+    // phone. (The old code threw it before answering anything at all.)
+    if (/unknown (action|op)|invalid argument: timezone/i.test(m)) return 'The web app is running old code — paste the latest Code.gs into its Apps Script project and deploy a new version. (It said: ' + m + ')';
     return m;
   }
 
@@ -3215,10 +3225,14 @@ class Component extends DCLogic {
 
       // 'syncing' and a briefly non-empty queue are the healthy case — the
       // banner only speaks when the sheet is actually not being written to.
+      // An unreachable web app and one that answered with an error read
+      // differently on purpose: the first is fixed by wifi or the URL, the
+      // second by re-deploying Code.gs, and a banner that always said
+      // "cannot reach" sent a parent chasing the wrong one.
       saveWarn: s.sync.status === 'error' || s.sync.status === 'off',
       saveWarnText: s.sync.status === 'off'
         ? 'Not connected to the Google Sheet — nothing is being saved. Tap to set it up.'
-        : 'Cannot reach the Google Sheet' + (s.queued ? ' · ' + s.queued + (s.queued === 1 ? ' change waiting' : ' changes waiting') : '') + '. Tap to try again.',
+        : (s.sync.kind === 'server' ? 'The Google Sheet\'s web app hit an error — it may need a re-deploy' : 'Cannot reach the Google Sheet') + (s.queued ? ' · ' + s.queued + (s.queued === 1 ? ' change waiting' : ' changes waiting') : '') + '. Tap to try again.',
       saveBg: s.sync.status === 'off' ? 'var(--warning-soft)' : 'var(--danger-soft)',
       saveFg: s.sync.status === 'off' ? 'var(--amber-600)' : 'var(--red-600)',
       saveBd: s.sync.status === 'off' ? 'var(--amber-500)' : 'var(--red-100)',

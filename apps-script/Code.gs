@@ -425,7 +425,21 @@ function book() {
   var sh = ss.getSheetByName(TAB_NAME);
   if (!sh) throw new Error('No tab named "' + TAB_NAME + '" in ' + ss.getName());
   ensureWidth(sh);
-  return { ss: ss, sh: sh, tz: ss.getSpreadsheetTimeZone() };
+  return { ss: ss, sh: sh, tz: safeTz(ss) };
+}
+
+/**
+ * Utilities.formatDate throws "Invalid argument: timeZone" the moment the zone
+ * is anything but a non-empty string, and every reply formats dates — so a
+ * script that could not name its timezone once took the whole API down, reads
+ * and writes alike, on every device at once. Fall back to the script's own
+ * zone, then to UTC: a date a few hours off beats a board that cannot save.
+ */
+function safeTz(ss) {
+  var tz = '';
+  if (ss) { try { tz = ss.getSpreadsheetTimeZone(); } catch (ignored) {} }
+  if (typeof tz !== 'string' || !tz) { try { tz = Session.getScriptTimeZone(); } catch (ignored) {} }
+  return typeof tz === 'string' && tz ? tz : 'Etc/UTC';
 }
 
 /**
@@ -571,7 +585,7 @@ function normTime(v, tz) {
 }
 
 function reqDate(v) {
-  var s = normDate(v, Session.getScriptTimeZone());
+  var s = normDate(v, safeTz(null));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Error('Bad date: ' + v);
   return s;
 }

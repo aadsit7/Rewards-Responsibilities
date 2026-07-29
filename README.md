@@ -77,7 +77,7 @@ artifact.
 ```sh
 python3 tools/bundle.py inject    # after editing src/page.html
 python3 tools/bundle.py check     # exit 1 if the two have drifted
-node tools/test-sync.js           # 322 checks, ~70s
+node tools/test-sync.js           # 337 checks, ~70s
 ```
 
 ## Deploying the backend
@@ -102,6 +102,17 @@ board will load — it logs the exact JSON.
 
 To point the board at a different deployment, paste the new URL into the field
 under Settings › Google Sheet. It is stored per device.
+
+**If the web app answers but with an error** — the banner reads *hit an error*
+rather than *cannot reach*, and Settings shows the server's own words — the
+deployment is almost certainly running an older `Code.gs` than the board
+expects. `Unknown action: history`, `Unknown op: …` and `Invalid argument:
+timeZone` are the tells (that last one took every read and write down at once,
+which is why `book()` now falls back to the script's timezone and then UTC
+rather than trusting the spreadsheet to name one). The cure is always the
+same: paste the current `apps-script/Code.gs` over the project's and deploy a
+**new version of the existing deployment**, step 3 above. Queued changes are
+kept on each device and drain on the next successful push.
 
 > The `Chore Board Database` tab still has the seeded `activity_log` row for
 > `2026-07-28` marked *EXAMPLE ROW — delete me*. Delete it, or the board will show
@@ -128,7 +139,10 @@ under Settings › Google Sheet. It is stored per device.
   or no web app URL is set, a banner sits under the header on every tab —
   Settings is behind the parent password, so it cannot be the only place the
   problem shows. Tapping it retries, or opens Settings if there is nothing to
-  retry to.
+  retry to. The banner also says *which* way it is broken: a web app that
+  cannot be reached is a wifi-or-URL problem, one that answered with an error
+  needs its deployment looked at, and calling both "cannot reach" once sent a
+  parent chasing the wrong one.
 - **A pending write is never clobbered.** If something is queued when a read
   lands, the read is skipped and the queue is pushed instead.
 - **The sheet wins on settings.** Edit `base_minutes`, a chore name or a payout
