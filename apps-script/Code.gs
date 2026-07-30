@@ -42,8 +42,10 @@ var TAB_NAME = 'Chore Board Database';
  * place by ensureWidth() and the new cells read as ''. Never reorder these.
  *
  * The last five arrived with rewards and scheduling:
- *   reward_kind  'minutes' | 'money' — what `minutes` on this row means, since
- *                a responsibility can pay game time or actual money
+ *   reward_kind  'minutes' | 'money' | 'required' — what `minutes` on this row
+ *                means, since a responsibility can pay game time or actual
+ *                money. 'required' pays nothing: every required chore due on a
+ *                day must be done before the board lets game time start.
  *   color        the tile colour on the board
  *   days         which weekdays it is due, '0,1,2' with 0 = Sunday. Empty is
  *                every day.
@@ -55,8 +57,11 @@ var COLS = ['record_type', 'id', 'value', 'name', 'detail', 'icon', 'minutes',
   'completed_at', 'sent_at', 'approved_at', 'streak_nights', 'notes',
   'reward_kind', 'color', 'days', 'start_date', 'end_date'];
 
-/** `minutes` holds the amount either way; this says what the amount is. */
-var REWARD_KINDS = ['minutes', 'money'];
+/**
+ * `minutes` holds the amount either way; this says what the amount is.
+ * 'required' is the amountless third kind — the gate in front of the clock.
+ */
+var REWARD_KINDS = ['minutes', 'money', 'required'];
 
 /** The coop is its own card in the app, not a draggable chore. */
 var COOP_CHORE_ID = 'chicken-coop';

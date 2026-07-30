@@ -28,6 +28,18 @@ and stops at the daily cap; money just adds up, and Today grows a *Money earned*
 card the moment anything on the board pays it. Nothing mixes: a money job can
 never stretch the game-time allowance.
 
+**Required responsibilities.** The third kind pays nothing, because it is the
+ticket in: a responsibility a parent marks **Required** in Settings has no
+minutes or dollars on it — instead, every required one due today must be
+dropped in the Done zone before the Clock's start button works. Today shows
+them first, in their own *Do these first* section wearing a *Must do* pill,
+and the Clock shows the same list as a checklist — ticked off as each lands
+in Done — with the start button replaced by *finish your must-dos* until the
+list is clear. Dropping the job is what opens the gate; the parent's sign-off
+still governs the reward side, so a kid who has done the whole list is not
+left staring at a locked clock until a parent is free — and a request a
+parent sends back shuts the gate again.
+
 **Scheduling.** Every responsibility says which weekdays it is due and,
 optionally, when it starts and ends — homework that does not appear until school
 goes back, exercise on Monday/Wednesday/Friday. Only what is due shows up on
@@ -37,8 +49,8 @@ run nor breaks it, and doing it on a day off still counts.
 The password is asked once per visit to Approvals: a parent working through four
 requests types it once, and leaving the tab re-locks it. Settings stays behind
 the same password up front, and is where a parent adds a responsibility, retires
-one, renames it, changes its icon and colour, switches it between game time and
-money, and sets its days and dates. Every edit is on the sheet within the second,
+one, renames it, changes its icon and colour, switches it between required, game
+time and money, and sets its days and dates. Every edit is on the sheet within the second,
 including on the other phone.
 
 The **Streaks** tab counts consecutive days. A day counts the moment a job lands
@@ -52,7 +64,10 @@ The **Clock** tab is where that time gets spent. Before the start time it counts
 down to it and offers *Ask to start early*, which lands in Approvals like any
 other request. After it, the same screen counts down what is left — but only
 while the timer is running, so minutes banked at four o'clock are still there
-after dinner. The header pill mirrors it from every tab.
+after dinner. While any required responsibility is outstanding the countdown
+still shows, but the start button gives way to the *Do these first* checklist
+until the last one is in the Done zone. The header pill mirrors it from every
+tab.
 
 Everything the board knows now lives in the **Rewards and Responsibilities**
 Google Sheet, on the `Chore Board Database` tab, through a published Apps Script
@@ -77,7 +92,7 @@ artifact.
 ```sh
 python3 tools/bundle.py inject    # after editing src/page.html
 python3 tools/bundle.py check     # exit 1 if the two have drifted
-node tools/test-sync.js           # 337 checks, ~70s
+node tools/test-sync.js           # 363 checks, ~70s
 ```
 
 ## Deploying the backend
@@ -175,7 +190,7 @@ One tab, one row per record, `record_type` in column A.
 | `record_type` | Key | Columns it uses |
 | --- | --- | --- |
 | `config` | `id` | `value` — `kid_name`, `parent_pin`, `base_minutes`, `start_time` (`HH:MM`), `cap_minutes`, `coop_bonus_minutes`; `completed_at` = when the board last changed it |
-| `chore` | `id` | `name`, `detail`, `icon`, `color`, `minutes` (the amount), `reward_kind` (`minutes`/`money`), `mastery_minutes`, `sort`, `days`, `start_date`, `end_date`; `completed_at` = when the board last changed it |
+| `chore` | `id` | `name`, `detail`, `icon`, `color`, `minutes` (the amount), `reward_kind` (`minutes`/`money`/`required`), `mastery_minutes`, `sort`, `days`, `start_date`, `end_date`; `completed_at` = when the board last changed it |
 | `coop_state` | `coop` | `date` (last night locked), `streak_nights`, `completed_at` |
 | `play_state` | `play_<date>` | `date`, `value` (seconds of game time used), `mode` (`playing`/`idle`), `completed_at` (when the running session began), `status` (`` /`requested`/`approved` — the early-start ask), `sent_at`, `approved_at` |
 | `activity_log` | `<date>_<chore_id>` | `date`, `chore_id`, `mode` (`hour`/`mastery`), `status` (`todo`→`sent`→`approved`), `minutes` (the amount), `reward_kind`, `name` (kid-added jobs only), `completed_at`, `sent_at`, `approved_at` |
@@ -184,7 +199,11 @@ Columns are **append-only**. A tab written by an older version is widened in
 place on the next request — new headers are named, existing cells are never
 touched — so the five that arrived with rewards and scheduling (`reward_kind`,
 `color`, `days`, `start_date`, `end_date`) need no migration by hand. `minutes`
-holds the amount for both kinds of reward and `reward_kind` says which it is.
+holds the amount for both kinds of reward and `reward_kind` says which it is;
+a `reward_kind` of `required` has no amount at all — the row gates game time
+instead of paying any. (A deployment still running an older `Code.gs` reads
+`required` back as a zero-minute game-time chore, so the gate only reaches the
+other phone once the current backend is deployed.)
 `days` is `"1,3,5"` with 0 = Sunday, stored with the separators because Sheets
 would read a bare `0123456` as a number and quietly lose Sunday; empty means
 every day.

@@ -1342,6 +1342,73 @@ async function main() {
     c.componentWillUnmount();
   }
 
+  console.log('\nboard: required responsibilities hold the clock shut');
+  {
+    const sheet = fixture();
+    const be = loadBackend(sheet);
+    const c = new (loadBoard(be, []))({});
+    c.componentDidMount();
+    await settle();
+    const state = () => JSON.parse(be.doGet({ parameter: { action: 'state' } }).getContent());
+
+    c.choreKind({ currentTarget: { dataset: { id: 'dishes', k: 'required' } } });
+    eq('switching to required drops the amount', c.state.settings.chores[0].pts, 0);
+    eq('...and the mastery bonus with it', c.state.settings.chores[0].masteryPts, 0);
+    eq('the settings row reads Must do', c.renderVals().settingsChores[0].valLbl, 'Must do');
+    await settle();
+    eq('the sheet knows it is required', state().chores.filter(x => x.id === 'dishes')[0].reward_kind, 'required');
+
+    // Before the start time the countdown to it still leads; the list rides under it.
+    c.nowSec = () => 8 * 3600;
+    let v = c.renderVals();
+    eq('before the start time the clock counts down to it', v.clkBig, '8:00:00');
+    eq('...with the checklist under it', v.clkListOn, true);
+
+    c.nowSec = () => 17 * 3600;                   // 5pm — the window is open
+    eq('the gate lists what is left', c.reqLeft().map(x => x.uid), ['dishes']);
+    v = c.renderVals();
+    eq('required jobs sit in their own section', v.reqTodo.map(t => t.uid), ['dishes']);
+    eq('...apart from the earners', v.todo.map(t => t.uid), ['math']);
+    eq('...wearing Must do instead of minutes', v.reqTodo[0].valLbl, 'Must do');
+    eq('Today names the gate', v.reqGateOn, true);
+    eq('the clock offers no start button', v.clkCanToggle, false);
+    eq('...and says why instead', v.clkGateBar, true);
+    eq('...with the checklist unticked', v.reqRows.map(r => [r.name, r.done]), [['Dishes', false]]);
+    eq('...while the banked time still shows', v.clkBig, '2:00:00');
+    c.startPlay();
+    eq('starting is refused while the gate is shut', c.state.play.runStart, 0);
+
+    c.finishChore('dishes', 'hour');
+    eq('dropping it in Done opens the gate', c.reqLeft().length, 0);
+    v = c.renderVals();
+    eq('the start button is back', [v.clkCanToggle, v.playBtnLabel], [true, 'Start playing']);
+    eq('...and the checklist card is gone', v.clkListOn, false);
+    c.startPlay();
+    check('the timer runs', c.state.play.runStart > 0);
+    c.stopPlay(true);
+
+    c.askApprove(tap('dishes'));
+    c.pinChange({ target: { value: '1717' } });
+    c.confirmPinAsk();
+    eq('approving a required job pays nothing', [c.approvedMin(), c.approvedCash()], [0, 0]);
+    await settle();
+    eq('...and its log row says which kind it was', state().activity.filter(a => a.chore_id === 'dishes')[0].reward_kind, 'required');
+
+    c.undoDone(tap('dishes'));
+    eq('taking it back shuts the gate again', c.reqLeft().map(x => x.uid), ['dishes']);
+    eq('...and the start goes with it', c.renderVals().clkCanToggle, false);
+    await settle();
+
+    const other = new (loadBoard(be, []))({});   // separate localStorage
+    other.componentDidMount();
+    await settle();
+    other.nowSec = () => 17 * 3600;
+    eq('the other phone reads required back', other.state.settings.chores[0].kind, 'required');
+    eq('...and its clock is gated too', other.renderVals().clkCanToggle, false);
+    c.componentWillUnmount();
+    other.componentWillUnmount();
+  }
+
   console.log('\nboard: a parent can add, schedule and retire responsibilities');
   {
     const sheet = fixture();
