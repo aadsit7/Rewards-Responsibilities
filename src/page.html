@@ -1189,6 +1189,9 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
     <sc-if value="{{usedOn}}" hint-placeholder-val="{{false}}">
       <div style="font:600 12px 'Figtree',sans-serif;color:var(--text-secondary);margin-top:9px">{{usedText}}</div>
     </sc-if>
+    <sc-if value="{{reqGateOn}}" hint-placeholder-val="{{false}}">
+      <div style="font:600 12px 'Figtree',sans-serif;color:var(--red-600);margin-top:9px">{{reqGateText}}</div>
+    </sc-if>
   </div>
 
   <!-- Only appears once something on the board actually pays money, so a
@@ -1209,13 +1212,49 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
     </div>
   </sc-if>
 
+  <sc-if value="{{firstHint}}" hint-placeholder-val="{{false}}">
+    <p style="margin:18px 2px -8px;font:500 12px 'Figtree',sans-serif;color:var(--text-tertiary);text-wrap:pretty">Press and hold one, then drag it down into the Done zone. That sends it to a parent all in one go.</p>
+  </sc-if>
+
+  <!-- Required responsibilities are their own section: they pay nothing, but
+       every one still here is holding the game-time clock shut. -->
+  <sc-if value="{{hasReqTodo}}" hint-placeholder-val="{{false}}">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px">
+      <h2 style="margin:0;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Do these first</h2>
+      <span style="font:600 12px 'Figtree',sans-serif;color:var(--red-600)">required before game time</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <sc-for list="{{reqTodo}}" as="c" hint-placeholder-count="2">
+        <div data-id="{{c.uid}}" sc-camel-on-pointer-down="{{cardDown}}" sc-camel-on-pointer-move="{{cardMove}}" sc-camel-on-pointer-up="{{cardUp}}" sc-camel-on-pointer-cancel="{{cardCancel}}" style="display:flex;align-items:center;gap:13px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:18px;padding:12px 8px 12px 13px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;opacity:{{c.dim}};box-shadow:var(--shadow-xs)" style-active="transform:scale(.985)">
+          <div style="flex:none;width:50px;height:50px;border-radius:16px;background:{{c.tile}};color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(23,29,43,.16)">
+            <svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.iconD}}"></path></svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <span style="font:700 15.5px 'Figtree',sans-serif">{{c.name}}</span>
+            <div style="display:flex;align-items:center;gap:7px;margin-top:3px;flex-wrap:wrap">
+              <sc-if value="{{c.hasRun}}" hint-placeholder-val="{{false}}">
+                <span style="display:flex;align-items:center;gap:3px;font:700 11.5px 'Figtree',sans-serif;color:var(--amber-600)">
+                  <svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+                  <span>{{c.runLbl}}</span>
+                </span>
+              </sc-if>
+              <span style="font:500 12px 'Figtree',sans-serif;color:var(--text-tertiary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.sub}}</span>
+            </div>
+          </div>
+          <div style="flex:none;font:700 12.5px 'Poppins',sans-serif;color:{{c.valFg}};background:{{c.valBg}};border-radius:999px;padding:6px 10px;white-space:nowrap">{{c.valLbl}}</div>
+          <div data-grip="1" style="flex:none;width:34px;align-self:stretch;display:flex;align-items:center;justify-content:center;touch-action:none;color:var(--gray-300);cursor:grab">
+            <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01"></path></svg>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasEarnTodo}}" hint-placeholder-val="{{true}}">
   <div style="display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px">
-    <h2 style="margin:0;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Today</h2>
+    <h2 style="margin:0;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">{{earnHead}}</h2>
     <span style="font:600 12px 'Figtree',sans-serif;color:var(--text-tertiary)">{{remainLabel}}</span>
   </div>
-  <sc-if value="{{firstHint}}" hint-placeholder-val="{{false}}">
-    <p style="margin:0 2px 10px;font:500 12px 'Figtree',sans-serif;color:var(--text-tertiary);text-wrap:pretty">Press and hold one, then drag it down into the Done zone. That sends it to a parent all in one go.</p>
-  </sc-if>
   <div style="display:flex;flex-direction:column;gap:10px">
     <sc-for list="{{todo}}" as="c" hint-placeholder-count="5">
       <div data-id="{{c.uid}}" sc-camel-on-pointer-down="{{cardDown}}" sc-camel-on-pointer-move="{{cardMove}}" sc-camel-on-pointer-up="{{cardUp}}" sc-camel-on-pointer-cancel="{{cardCancel}}" style="display:flex;align-items:center;gap:13px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:18px;padding:12px 8px 12px 13px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;opacity:{{c.dim}};box-shadow:var(--shadow-xs)" style-active="transform:scale(.985)">
@@ -1259,6 +1298,7 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
       </div>
     </sc-for>
   </div>
+  </sc-if>
   <sc-if value="{{todoEmpty}}" hint-placeholder-val="{{false}}">
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:26px 16px;text-align:center">
       <div style="width:48px;height:48px;border-radius:999px;background:var(--success-soft);color:var(--success);display:flex;align-items:center;justify-content:center">
@@ -1372,6 +1412,14 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
         <span>{{playBtnLabel}}</span>
       </button>
     </sc-if>
+    <!-- Where the start button would be while required responsibilities are
+         still outstanding: the gate, not a button. -->
+    <sc-if value="{{clkGateBar}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;background:var(--warning-soft);color:var(--amber-600)">
+        <svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1z"></path></svg>
+        <span style="font:700 13.5px 'Figtree',sans-serif">{{clkGateText}}</span>
+      </div>
+    </sc-if>
 
     <sc-if value="{{clkAskEarly}}" hint-placeholder-val="{{false}}">
       <button sc-camel-on-click="{{askEarly}}" style="margin-top:14px;width:100%;height:48px;border:1px solid var(--blue-100);border-radius:14px;background:var(--surface-accent-soft);color:var(--text-accent);font:700 14.5px 'Figtree',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer" style-active="transform:scale(.985)">
@@ -1392,6 +1440,30 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
       <div style="margin-top:14px;font:500 12.5px 'Figtree',sans-serif;color:var(--text-secondary);text-align:center;text-wrap:pretty">{{clkOutText}}</div>
     </sc-if>
   </div>
+
+  <!-- The checklist between the kid and the clock: every required
+       responsibility due today, ticked off as it lands in the Done zone. -->
+  <sc-if value="{{clkListOn}}" hint-placeholder-val="{{false}}">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px">
+      <h2 style="margin:0;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Do these first</h2>
+      <span style="font:600 12px 'Figtree',sans-serif;color:var(--text-tertiary)">{{reqLeftLabel}}</span>
+    </div>
+    <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
+      <sc-for list="{{reqRows}}" as="r" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;gap:11px;padding:11px 13px;border-top:{{r.bt}}">
+          <div style="flex:none;width:36px;height:36px;border-radius:11px;background:{{r.tile}};color:{{r.tileFg}};display:flex;align-items:center;justify-content:center">
+            <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.iconD}}"></path></svg>
+          </div>
+          <div style="flex:1;min-width:0;font:600 14px 'Figtree',sans-serif;color:{{r.nameFg}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</div>
+          <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="{{r.stateFg}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="{{r.stateD}}"></path></svg>
+        </div>
+      </sc-for>
+      <button sc-camel-on-click="{{goToday}}" style="width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border:none;border-top:1px solid var(--gray-100);background:var(--surface-card);color:var(--text-accent);font:700 13.5px 'Figtree',sans-serif;cursor:pointer" style-active="background:var(--surface-hover)">
+        <span>Open today's list</span>
+        <svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
+      </button>
+    </div>
+  </sc-if>
 
   <h2 style="margin:22px 2px 10px;font:700 13px 'Figtree',sans-serif;color:var(--text-secondary)">Where today's time comes from</h2>
   <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden">
@@ -1657,29 +1729,39 @@ a{color:var(--blue-600,#1f57e6);text-decoration:none}a:hover{color:var(--blue-70
             <input value="{{c.sub}}" data-id="{{c.uid}}" sc-camel-on-change="{{choreSub}}" placeholder="What it means (optional)" style="box-sizing:border-box;width:100%;height:42px;border:1px solid var(--border-default);border-radius:12px;padding:0 12px;font:500 13.5px 'Figtree',sans-serif;color:var(--text-primary);background:var(--surface-card);outline:none;margin-top:-6px">
 
             <div>
-              <div style="font:700 10.5px 'Figtree',sans-serif;letter-spacing:.09em;color:var(--text-tertiary);margin-bottom:7px">PAYS</div>
+              <div style="font:700 10.5px 'Figtree',sans-serif;letter-spacing:.09em;color:var(--text-tertiary);margin-bottom:7px">TYPE</div>
               <div style="display:flex;gap:4px;padding:4px;background:var(--surface-sunken);border-radius:999px">
+                <button data-id="{{c.uid}}" data-k="required" sc-camel-on-click="{{choreKind}}" style="flex:1;height:32px;border:none;border-radius:999px;background:{{c.kReqBg}};color:{{c.kReqFg}};box-shadow:{{c.kReqSh}};font:700 12px 'Figtree',sans-serif;cursor:pointer">Required</button>
                 <button data-id="{{c.uid}}" data-k="minutes" sc-camel-on-click="{{choreKind}}" style="flex:1;height:32px;border:none;border-radius:999px;background:{{c.kMinBg}};color:{{c.kMinFg}};box-shadow:{{c.kMinSh}};font:700 12px 'Figtree',sans-serif;cursor:pointer">Game time</button>
                 <button data-id="{{c.uid}}" data-k="money" sc-camel-on-click="{{choreKind}}" style="flex:1;height:32px;border:none;border-radius:999px;background:{{c.kCashBg}};color:{{c.kCashFg}};box-shadow:{{c.kCashSh}};font:700 12px 'Figtree',sans-serif;cursor:pointer">Money</button>
               </div>
-              <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
-                <span style="flex:1;font:600 13.5px 'Figtree',sans-serif">Worth</span>
-                <div style="display:flex;align-items:center;border:1px solid var(--border-default);border-radius:999px;overflow:hidden">
-                  <button data-id="{{c.uid}}" data-field="pts" data-d="-1" sc-camel-on-click="{{bumpChore}}" aria-label="Worth less" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
-                  <div style="min-width:60px;text-align:center;font:700 13px 'Poppins',sans-serif">{{c.valLbl}}</div>
-                  <button data-id="{{c.uid}}" data-field="pts" data-d="1" sc-camel-on-click="{{bumpChore}}" aria-label="Worth more" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
-                </div>
-              </div>
-              <button data-id="{{c.uid}}" sc-camel-on-click="{{choreMastery}}" style="margin-top:9px;border:none;background:none;padding:0;font:600 12.5px 'Figtree',sans-serif;color:{{c.masteryFg}};cursor:pointer;text-align:left">{{c.masteryOn}}</button>
-              <sc-if value="{{c.hasMastery}}" hint-placeholder-val="{{false}}">
-                <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
-                  <span style="flex:1;font:600 12.5px 'Figtree',sans-serif;color:var(--text-brand)">Mastery pays</span>
+              <!-- Required has no amount to step: the explainer stands where
+                   the Worth control would be. -->
+              <sc-if value="{{c.isReq}}" hint-placeholder-val="{{false}}">
+                <p style="margin:10px 2px 0;font:500 12px 'Figtree',sans-serif;color:var(--text-secondary);text-wrap:pretty">Must be done before the game-time clock can start. It pays nothing on its own — it is the ticket in.</p>
+              </sc-if>
+              <sc-if value="{{c.isEarn}}" hint-placeholder-val="{{true}}">
+              <div>
+                <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+                  <span style="flex:1;font:600 13.5px 'Figtree',sans-serif">Worth</span>
                   <div style="display:flex;align-items:center;border:1px solid var(--border-default);border-radius:999px;overflow:hidden">
-                    <button data-id="{{c.uid}}" data-field="masteryPts" data-d="-1" sc-camel-on-click="{{bumpChore}}" aria-label="Mastery pays less" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
-                    <div style="min-width:60px;text-align:center;font:700 13px 'Poppins',sans-serif">{{c.masteryLbl}}</div>
-                    <button data-id="{{c.uid}}" data-field="masteryPts" data-d="1" sc-camel-on-click="{{bumpChore}}" aria-label="Mastery pays more" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
+                    <button data-id="{{c.uid}}" data-field="pts" data-d="-1" sc-camel-on-click="{{bumpChore}}" aria-label="Worth less" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+                    <div style="min-width:60px;text-align:center;font:700 13px 'Poppins',sans-serif">{{c.valLbl}}</div>
+                    <button data-id="{{c.uid}}" data-field="pts" data-d="1" sc-camel-on-click="{{bumpChore}}" aria-label="Worth more" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
                   </div>
                 </div>
+                <button data-id="{{c.uid}}" sc-camel-on-click="{{choreMastery}}" style="margin-top:9px;border:none;background:none;padding:0;font:600 12.5px 'Figtree',sans-serif;color:{{c.masteryFg}};cursor:pointer;text-align:left">{{c.masteryOn}}</button>
+                <sc-if value="{{c.hasMastery}}" hint-placeholder-val="{{false}}">
+                  <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+                    <span style="flex:1;font:600 12.5px 'Figtree',sans-serif;color:var(--text-brand)">Mastery pays</span>
+                    <div style="display:flex;align-items:center;border:1px solid var(--border-default);border-radius:999px;overflow:hidden">
+                      <button data-id="{{c.uid}}" data-field="masteryPts" data-d="-1" sc-camel-on-click="{{bumpChore}}" aria-label="Mastery pays less" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+                      <div style="min-width:60px;text-align:center;font:700 13px 'Poppins',sans-serif">{{c.masteryLbl}}</div>
+                      <button data-id="{{c.uid}}" data-field="masteryPts" data-d="1" sc-camel-on-click="{{bumpChore}}" aria-label="Mastery pays more" style="width:36px;height:34px;border:none;background:var(--surface-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer" style-active="background:var(--surface-hover)"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
               </sc-if>
             </div>
 
@@ -2000,6 +2082,10 @@ const SUGGESTIONS = ['Vacuum', 'Laundry', 'Take out trash', 'Weed the garden', '
 // just adds up. `pts` is the amount either way and `kind` says which — the same
 // shape the sheet uses, so nothing has to be translated on the way through.
 const KIND_MIN = 'minutes', KIND_CASH = 'money';
+// …or it pays nothing at all, because it is the ticket in: every Required
+// responsibility due today has to be in the Done zone before the Clock's
+// start button works. It rides the same reward_kind column in the sheet.
+const KIND_REQ = 'required';
 
 // ── Colour ──────────────────────────────────────────────────────────────────
 // Each responsibility gets a tile of its own so the board reads as a picture
@@ -2055,8 +2141,11 @@ class Component extends DCLogic {
       uid: String(c.uid || c.id || ''), name: String(c.name || ''), sub: String(c.sub || ''),
       icon: String(c.icon || '') || 'dish',
       color: COLORS[c.color] ? c.color : COLOR_KEYS[i % COLOR_KEYS.length],
-      kind: c.kind === KIND_CASH ? KIND_CASH : KIND_MIN,
-      pts: this.num(c.pts, 0), masteryPts: c.masteryPts ? this.num(c.masteryPts, 0) : 0,
+      kind: c.kind === KIND_CASH ? KIND_CASH : c.kind === KIND_REQ ? KIND_REQ : KIND_MIN,
+      // A required responsibility earns nothing — zeroing the amounts here
+      // means a hand-edited sheet row can never smuggle minutes through one.
+      pts: c.kind === KIND_REQ ? 0 : this.num(c.pts, 0),
+      masteryPts: c.masteryPts && c.kind !== KIND_REQ ? this.num(c.masteryPts, 0) : 0,
       days: this.normDays(c.days), start: this.normDay(c.start), end: this.normDay(c.end),
     };
   }
@@ -2071,9 +2160,10 @@ class Component extends DCLogic {
 
   // ── Rewards ───────────────────────────────────────────────────────────
   isCash(c) { return c && c.kind === KIND_CASH; }
+  isReq(c) { return c && c.kind === KIND_REQ; }
   money(v) { const n = Math.max(0, Math.round((+v || 0) * 100) / 100); return '$' + (n % 1 === 0 ? String(n) : n.toFixed(2)); }
-  reward(kind, v) { return kind === KIND_CASH ? this.money(v) : this.fmt(v); }
-  rewardShort(kind, v) { return kind === KIND_CASH ? this.money(v) : this.short(v); }
+  reward(kind, v) { return kind === KIND_REQ ? 'Must do' : kind === KIND_CASH ? this.money(v) : this.fmt(v); }
+  rewardShort(kind, v) { return kind === KIND_REQ ? 'Must do' : kind === KIND_CASH ? this.money(v) : this.short(v); }
 
   // ── Scheduling ────────────────────────────────────────────────────────
   // Homework that starts when school does, exercise on Monday/Wednesday/Friday.
@@ -2475,6 +2565,11 @@ class Component extends DCLogic {
   leftSec(now) { return Math.max(0, this.allowSec() - this.spentSec(now)); }
   playOpen() { return this.state.play.early === 'approved' || this.nowSec() >= this.state.settings.startMin * 60; }
   untilSec() { return Math.max(0, this.state.settings.startMin * 60 - this.nowSec()); }
+  // The gate in front of the clock: every Required responsibility due today
+  // that is not yet in the Done zone. Dropping it there is what opens the gate
+  // — the parent's sign-off still governs rewards, but a kid who has done the
+  // whole list is not left staring at a locked clock until a parent is free.
+  reqLeft() { const done = this.state.doneToday; return this.dueToday().filter(c => this.isReq(c) && done.indexOf(c.uid) < 0); }
   cd(sec) { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), r = sec % 60; const p = n => (n < 10 ? '0' : '') + n; return h ? h + ':' + p(m) + ':' + p(r) : m + ':' + p(r); }
   // One op carries the whole row, so a superseded push loses nothing.
   queuePlay(p) {
@@ -2484,7 +2579,7 @@ class Component extends DCLogic {
   }
   startPlay() {
     const p = this.state.play;
-    if (p.runStart || !this.playOpen() || this.leftSec() <= 0) return;
+    if (p.runStart || !this.playOpen() || this.leftSec() <= 0 || this.reqLeft().length) return;
     const play = { ...p, runStart: Date.now() };
     this.set2({ play }); this.queuePlay(play);
     this.poof(this.fmt(this.leftSec() / 60) + ' — go play');
@@ -2552,13 +2647,13 @@ class Component extends DCLogic {
     const c = this.jobOf(uid);
     if (!c || this.state.doneToday.includes(uid)) { this.setState({ dragId: null, overZone: false, mastery: null }); return; }
     const pts = mode === 'mastery' ? (c.masteryPts || c.pts) : c.pts;
-    const kind = this.isCash(c) ? KIND_CASH : KIND_MIN;
+    const kind = this.isCash(c) ? KIND_CASH : this.isReq(c) ? KIND_REQ : KIND_MIN;
     const ts = Date.now();
     const meta = { mode, kind, pts, ts, status: 'sent', sentTs: ts };
     this.set2(st => ({ dragId: null, overZone: false, mastery: null, doneToday: [...st.doneToday, uid], doneMeta: { ...st.doneMeta, [uid]: meta } }));
     this.logOp(uid, meta);
     this.markHist(uid, 'sent');
-    this.poof(this.reward(kind, pts) + ' — asked a parent');
+    this.poof((kind === KIND_REQ ? 'Done' : this.reward(kind, pts)) + ' — asked a parent');
   }
   // Pulling a chore back out of Done, from either side of the board. A job the
   // kid added goes back onto the list instead of vanishing — it was their idea,
@@ -2601,7 +2696,7 @@ class Component extends DCLogic {
     this.set2(st => ({ doneMeta: { ...st.doneMeta, [uid]: meta } }));
     this.logOp(uid, meta);
     this.markHist(uid, 'approved');
-    this.poof('+' + this.fmt(m.pts) + ' approved');
+    this.poof(m.kind === KIND_REQ ? 'Approved' : '+' + this.reward(m.kind || KIND_MIN, m.pts) + ' approved');
   }
   returnReq = (e) => {
     this.unfinish(e.currentTarget.dataset.id);
@@ -2743,6 +2838,8 @@ class Component extends DCLogic {
       () => { if (t === 'streaks') this.pullHistory(true); });
   }
   goClock = () => this.setState({ tab: 'clock', now: Date.now(), pinAsk: null, pinVal: '', pinErr: false });
+  // The clock's checklist points back at the board it is waiting on.
+  goToday = () => this.setState({ tab: 'today', now: Date.now(), pinAsk: null, pinVal: '', pinErr: false });
   pinChange = (e) => this.setState({ pinVal: e.target.value, pinErr: false });
   pinKey = (e) => { if (e.key === 'Enter') this.unlock(); }
   unlock = () => {
@@ -2870,10 +2967,12 @@ class Component extends DCLogic {
   choreIcon = (e) => this.editChore(e.currentTarget.dataset.id, { icon: e.currentTarget.dataset.icon });
   choreColor = (e) => this.editChore(e.currentTarget.dataset.id, { color: e.currentTarget.dataset.color });
   choreKind = (e) => {
-    const kind = e.currentTarget.dataset.k === KIND_CASH ? KIND_CASH : KIND_MIN;
+    const k = e.currentTarget.dataset.k;
+    const kind = k === KIND_CASH ? KIND_CASH : k === KIND_REQ ? KIND_REQ : KIND_MIN;
     // The number means something else now, so start it somewhere sensible
-    // rather than turning 20 minutes into twenty dollars.
-    this.editChore(e.currentTarget.dataset.id, c => (c.kind === kind ? {} : { kind, pts: kind === KIND_CASH ? 1 : 20, masteryPts: 0 }));
+    // rather than turning 20 minutes into twenty dollars. Required has no
+    // number at all: it pays nothing, it gates.
+    this.editChore(e.currentTarget.dataset.id, c => (c.kind === kind ? {} : { kind, pts: kind === KIND_CASH ? 1 : kind === KIND_REQ ? 0 : 20, masteryPts: 0 }));
   }
   choreMastery = (e) => this.editChore(e.currentTarget.dataset.id, c => ({ masteryPts: c.masteryPts ? 0 : Math.max(5, Math.round((c.pts || 20) * 1.5)) }));
   choreDay = (e) => {
@@ -2933,25 +3032,30 @@ class Component extends DCLogic {
         iconD: IC[c.icon] || IC.dish, valLbl: this.rewardShort(c.kind, c.pts),
         hasMastery: !!c.masteryPts, masteryLbl: this.rewardShort(c.kind, c.masteryPts || 0),
         dim: s.dragId === c.uid ? '0.35' : '1', isExtra: !!c.extra,
-        tile: this.tileBg(c.color), isCash: this.isCash(c),
-        valBg: this.isCash(c) ? 'var(--success-soft)' : 'var(--surface-accent-soft)',
-        valFg: this.isCash(c) ? 'var(--green-600)' : 'var(--text-accent)',
+        tile: this.tileBg(c.color), isCash: this.isCash(c), isReq: this.isReq(c),
+        valBg: this.isReq(c) ? 'var(--danger-soft)' : this.isCash(c) ? 'var(--success-soft)' : 'var(--surface-accent-soft)',
+        valFg: this.isReq(c) ? 'var(--red-600)' : this.isCash(c) ? 'var(--green-600)' : 'var(--text-accent)',
         hasRun: run.cur > 0, runLbl: run.cur + ' day' + (run.cur === 1 ? '' : 's'),
       };
     });
+    // Two sections on Today: the required ones that gate the clock first,
+    // then the ones that earn. `todo` keeps counting both.
+    const reqTodo = todo.filter(t => t.isReq);
+    const earnTodo = todo.filter(t => !t.isReq);
     const doneRows = s.doneToday.map((uid, i) => {
       const c = jobOf(uid); const m = s.doneMeta[uid] || {}; if (!c) return null;
       const st = m.status || 'done';
-      const meta = '+' + this.fmt(m.pts || 0) + (m.mode === 'mastery' ? ' · mastery' : '') + (st === 'done' ? ' · tap Send' : st === 'sent' ? ' · sent ' + this.tstr(m.sentTs || m.ts) : ' · approved ' + this.tstr(m.apprTs || m.ts));
+      const lead = (m.kind || KIND_MIN) === KIND_REQ ? 'Must-do' : '+' + this.reward(m.kind || KIND_MIN, m.pts || 0);
+      const meta = lead + (m.mode === 'mastery' ? ' · mastery' : '') + (st === 'done' ? ' · tap Send' : st === 'sent' ? ' · sent ' + this.tstr(m.sentTs || m.ts) : ' · approved ' + this.tstr(m.apprTs || m.ts));
       return { uid, name: c.name, bt: i ? '1px solid var(--gray-100)' : 'none', meta, sendOn: st === 'done', waitOn: st === 'sent', apprOn: st === 'approved', undoOn: st !== 'approved', tileBg: st === 'approved' ? 'var(--success-soft)' : 'var(--gray-100)', tileFg: st === 'approved' ? 'var(--success)' : 'var(--gray-400)' };
     }).filter(Boolean);
     const pendingRows = s.doneToday.filter(u => (s.doneMeta[u] || {}).status === 'sent').map((uid, i) => {
       const c = jobOf(uid); const m = s.doneMeta[uid];
-      return c && { uid, name: c.name + (m.mode === 'mastery' ? ' · mastery' : '') + (c.extra ? ' · ' + kid + '’s idea' : ''), bt: i ? '1px solid var(--gray-100)' : 'none', meta: 'Awaiting approval · +' + this.fmt(m.pts) + ' · sent ' + this.tstr(m.sentTs || m.ts) };
+      return c && { uid, name: c.name + (m.mode === 'mastery' ? ' · mastery' : '') + (c.extra ? ' · ' + kid + '’s idea' : ''), bt: i ? '1px solid var(--gray-100)' : 'none', meta: 'Awaiting approval · ' + ((m.kind || KIND_MIN) === KIND_REQ ? 'must-do' : '+' + this.reward(m.kind || KIND_MIN, m.pts)) + ' · sent ' + this.tstr(m.sentTs || m.ts) };
     }).filter(Boolean);
     const approvedRows = s.doneToday.filter(u => (s.doneMeta[u] || {}).status === 'approved').map((uid, i) => {
       const c = jobOf(uid); const m = s.doneMeta[uid];
-      return c && { uid, name: c.name, bt: i ? '1px solid var(--gray-100)' : 'none', meta: 'approved ' + this.tstr(m.apprTs || m.ts), val: '+' + this.short(m.pts) };
+      return c && { uid, name: c.name, bt: i ? '1px solid var(--gray-100)' : 'none', meta: 'approved ' + this.tstr(m.apprTs || m.ts), val: (m.kind || KIND_MIN) === KIND_REQ ? '✓' : '+' + this.rewardShort(m.kind || KIND_MIN, m.pts) };
     }).filter(Boolean);
     const coopDone = this.coopIsDone();
     const appr = this.approvedMin(); const pend = this.pendingMin();
@@ -2965,6 +3069,10 @@ class Component extends DCLogic {
     const dueList = s.settings.chores.filter(c => this.scheduledOn(c, s.today));
     const choreSum = dueList.reduce((a, c) => a + (this.isCash(c) ? 0 : c.pts), 0);
     const choreCash = dueList.reduce((a, c) => a + (this.isCash(c) ? c.pts : 0), 0);
+    // The gate: required responsibilities due today, split into done and not.
+    const reqDue = dueList.filter(c => this.isReq(c));
+    const reqOut = reqDue.filter(c => !done.has(c.uid));
+    const gate = reqOut.length > 0;
     const setLocked = !s.unlocked.settings;
     const pinAskC = s.pinAsk && s.pinAsk !== EARLY_KEY ? jobOf(s.pinAsk) : null;
     const earlyAsk = s.pinAsk === EARLY_KEY;
@@ -2983,17 +3091,34 @@ class Component extends DCLogic {
     // An ask nobody got to before four o'clock answers itself — it stops
     // counting as pending rather than sitting in Approvals all evening.
     const earlyWaiting = s.play.early === 'requested' && !open;
-    const clkTint = clkOut ? 'var(--danger)' : low ? 'var(--amber-600)' : running ? 'var(--accent)' : open ? 'var(--brand)' : 'var(--gray-600)';
-    const eyebrow = running ? 'PLAYING NOW' : clkOut ? 'ALL USED UP' : open ? 'READY TO PLAY' : 'UNLOCKS AT ' + startAt;
+    const clkTint = clkOut ? 'var(--danger)' : running ? 'var(--accent)' : open && gate ? 'var(--gray-600)' : low ? 'var(--amber-600)' : open ? 'var(--brand)' : 'var(--gray-600)';
+    const eyebrow = running ? 'PLAYING NOW' : clkOut ? 'ALL USED UP' : open && gate ? reqOut.length + ' MUST-DO' + (reqOut.length === 1 ? '' : 'S') + ' FIRST' : open ? 'READY TO PLAY' : 'UNLOCKS AT ' + startAt;
     const caption = running ? 'left · started ' + this.tstr(s.play.runStart)
       : clkOut ? 'no game time left today'
+      : open && gate ? 'of game time waiting on the list'
       : open ? 'of game time ready to use'
       : 'until game time opens';
     const note = running ? this.fmt(spent / 60) + ' played so far'
       : clkOut ? 'Finish something else to earn more'
+      : open && gate ? 'Finish the must-dos below, then start the timer'
       : !allowSec ? 'Nothing earned yet — start with anything on the list'
       : open ? (spent > 0 ? this.fmt(spent / 60) + ' played · start it again when you play' : 'Start the timer when you pick up the controller')
       : this.fmt(todayMin) + ' is banked and waiting';
+    // The checklist the Clock shows while the gate is shut — every required
+    // responsibility due today, the done ones ticked so it reads as progress.
+    const reqRows = reqDue.map((c, i) => {
+      const hit = done.has(c.uid);
+      return {
+        uid: c.uid, name: c.name, iconD: IC[c.icon] || IC.dish,
+        done: hit,
+        tile: hit ? 'var(--success-soft)' : this.tileBg(c.color),
+        tileFg: hit ? 'var(--success)' : '#ffffff',
+        nameFg: hit ? 'var(--text-tertiary)' : 'var(--text-primary)',
+        stateD: hit ? 'M20 6 9 17l-5-5' : 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+        stateFg: hit ? 'var(--success)' : 'var(--gray-300)',
+        bt: i ? '1px solid var(--gray-100)' : 'none',
+      };
+    });
     const clkLines = [];
     clkLines.push({ label: 'Free time every day', val: '+' + this.short(base) });
     clkLines.push({ label: 'Approved', val: '+' + this.short(appr - (coopDone ? s.settings.coopBonus : 0)) });
@@ -3066,6 +3191,7 @@ class Component extends DCLogic {
       timeBig: this.fmt(todayMin), startLabel: startAt, capLabel: this.fmt(cap), baseLabel: this.fmt(base),
       screenPct: Math.round(100 * todayMin / Math.max(cap, 1)),
       pendingOn: pend > 0, pendingText: '+' + this.fmt(pend) + ' waiting for approval', atCap, capNote: 'Maxed out — ' + this.fmt(cap) + ' total',
+      reqGateOn: gate, reqGateText: (reqOut.length === 1 ? '1 must-do' : reqOut.length + ' must-dos') + ' before the clock can start — first on the list below',
 
       // Money earned. Only shown once something on the board actually pays it,
       // so a family that only uses game time never sees a dollar sign.
@@ -3073,12 +3199,14 @@ class Component extends DCLogic {
       cashSub: cashPend > 0 ? this.money(cashPend) + ' waiting on a parent' : cashAppr > 0 ? 'earned today' : 'nothing yet today',
       cashWeekLbl: this.money(cashWeek),
       usedOn: spent > 0, usedText: this.fmt(spent / 60) + ' played · ' + this.fmt(left / 60) + ' left' + (running ? ' · timer running' : ''),
-      todo, todoEmpty: !todo.length, firstHint: !s.doneToday.length && todo.length > 0, hasDone: doneRows.length > 0, doneRows, earnedLabel: '+' + this.short(earnedSent),
+      todo: earnTodo, hasEarnTodo: earnTodo.length > 0, earnHead: reqDue.length ? 'Earn more' : 'Today',
+      reqTodo, hasReqTodo: reqTodo.length > 0,
+      todoEmpty: !todo.length, firstHint: !s.doneToday.length && todo.length > 0, hasDone: doneRows.length > 0, doneRows, earnedLabel: '+' + this.short(earnedSent),
       cardDown: this.cardDown, cardMove: this.cardMove, cardUp: this.cardUp, cardCancel: this.cardCancel, undoDone: this.undoDone, sendReq: this.sendReq, dropExtra: this.dropExtra,
-      dragActive: !!s.dragId, dragX: s.dragX, dragY: s.dragY, dragName: dragC ? dragC.name : '', dragVal: dragC ? '+' + this.fmt(dragC.pts) : '', dragIconD: dragC ? (IC[dragC.icon] || '') : '',
+      dragActive: !!s.dragId, dragX: s.dragX, dragY: s.dragY, dragName: dragC ? dragC.name : '', dragVal: dragC ? (this.isReq(dragC) ? 'Must do' : '+' + this.reward(dragC.kind || KIND_MIN, dragC.pts)) : '', dragIconD: dragC ? (IC[dragC.icon] || '') : '',
       zoneBg: s.overZone ? 'var(--blue-500)' : 'rgba(238,243,255,.95)', zoneBorder: s.overZone ? 'var(--blue-500)' : 'var(--blue-300)', zoneFg: s.overZone ? '#ffffff' : 'var(--blue-600)', zoneScale: s.overZone ? '1.04' : '1',
       zoneTitle: s.overZone ? 'Let go!' : 'Drop here — done!',
-      zoneSub: dragC ? (s.overZone ? dragC.name + ' · +' + this.fmt(dragC.pts) : 'Bring it down here') : 'Bring it down here',
+      zoneSub: dragC ? (s.overZone ? dragC.name + ' · ' + (this.isReq(dragC) ? 'must-do' : '+' + this.reward(dragC.kind || KIND_MIN, dragC.pts)) : 'Bring it down here') : 'Bring it down here',
       ghostRef: this.setGhost, zoneRef: this.setZone, ghostOp: s.overZone ? '0.32' : '1',
 
       // The + button
@@ -3114,16 +3242,24 @@ class Component extends DCLogic {
       clockDot: running,
       clkLede: running ? 'The timer is running — pause it whenever you stop.'
         : clkOut ? 'Every minute of today is spent. Tomorrow starts fresh.'
+        : open && gate ? 'Must-dos come first. Finish the list below and the timer unlocks.'
         : open ? 'Start the timer when you play. Pause it and the minutes keep.'
         : 'Game time opens at ' + startAt + '. Minutes you earn today are waiting.',
       clkBig: open ? this.cd(left) : this.cd(until),
       clkEyebrow: eyebrow, clkCaption: caption, clkNote: note,
-      clkTileBg: running ? 'var(--surface-brand-soft)' : clkOut ? 'var(--danger-soft)' : open ? 'var(--surface-accent-soft)' : 'var(--gray-100)',
-      clkTileFg: running ? 'var(--brand)' : clkOut ? 'var(--danger)' : open ? 'var(--text-accent)' : 'var(--gray-500)',
-      clkIconD: running ? Component.ICONS.pad : open ? Component.ICONS.play : Component.ICONS.lock,
+      clkTileBg: running ? 'var(--surface-brand-soft)' : clkOut ? 'var(--danger-soft)' : open && gate ? 'var(--warning-soft)' : open ? 'var(--surface-accent-soft)' : 'var(--gray-100)',
+      clkTileFg: running ? 'var(--brand)' : clkOut ? 'var(--danger)' : open && gate ? 'var(--amber-600)' : open ? 'var(--text-accent)' : 'var(--gray-500)',
+      clkIconD: running ? Component.ICONS.pad : open && !gate ? Component.ICONS.play : Component.ICONS.lock,
       clkBigTint: clkTint, clkBarTint: clkTint,
       clkPct: Math.round(100 * left / Math.max(allowSec, 1)),
-      clkCanToggle: open && (running || left > 0),
+      // The gate holds the start button, never the pause: a session already
+      // running can always be stopped.
+      clkCanToggle: open && (running || (left > 0 && !gate)),
+      clkGateBar: open && !running && !clkOut && gate,
+      clkGateText: reqOut.length === 1 ? 'Finish your last must-do to unlock the timer' : 'Finish ' + reqOut.length + ' must-dos to unlock the timer',
+      clkListOn: gate && !running, reqRows,
+      reqLeftLabel: (reqDue.length - reqOut.length) + ' of ' + reqDue.length + ' done',
+      goToday: this.goToday,
       playToggle: this.playToggle,
       playBtnLabel: running ? 'Pause the timer' : spent > 0 ? 'Start playing again' : 'Start playing',
       playBtnBg: running ? 'var(--gray-800)' : 'var(--accent)',
@@ -3172,15 +3308,17 @@ class Component extends DCLogic {
       settingsChores: s.settings.chores.map((c, i) => {
         const open = s.editUid === c.uid;
         const cash = this.isCash(c);
+        const req = this.isReq(c);
         const on = c.days ? c.days.split(',') : ['0', '1', '2', '3', '4', '5', '6'];
         const row = {
           uid: c.uid, name: c.name, sub: c.sub || '', iconD: IC[c.icon] || IC.dish,
           tile: this.tileBg(c.color), valLbl: this.rewardShort(c.kind, c.pts),
-          when: this.scheduleLabel(c), open, shut: !open,
+          when: (req ? 'Must do first · ' : '') + this.scheduleLabel(c), open, shut: !open,
           chev: open ? 'M18 15l-6-6-6 6' : 'M6 9l6 6 6-6',
           dueToday: this.scheduledOn(c, s.today),
-          isCash: cash, isMin: !cash,
-          kMinBg: cash ? 'transparent' : 'var(--surface-card)', kMinFg: cash ? 'var(--text-tertiary)' : 'var(--text-primary)', kMinSh: cash ? 'none' : 'var(--shadow-xs)',
+          isCash: cash, isReq: req, isEarn: !req,
+          kReqBg: req ? 'var(--surface-card)' : 'transparent', kReqFg: req ? 'var(--red-600)' : 'var(--text-tertiary)', kReqSh: req ? 'var(--shadow-xs)' : 'none',
+          kMinBg: cash || req ? 'transparent' : 'var(--surface-card)', kMinFg: cash || req ? 'var(--text-tertiary)' : 'var(--text-primary)', kMinSh: cash || req ? 'none' : 'var(--shadow-xs)',
           kCashBg: cash ? 'var(--surface-card)' : 'transparent', kCashFg: cash ? 'var(--text-primary)' : 'var(--text-tertiary)', kCashSh: cash ? 'var(--shadow-xs)' : 'none',
           hasMastery: !!c.masteryPts, masteryLbl: this.rewardShort(c.kind, c.masteryPts || 0),
           masteryOn: c.masteryPts ? 'Mastery bonus on' : 'Add a mastery bonus',
@@ -3215,7 +3353,7 @@ class Component extends DCLogic {
       choreIcon: this.choreIcon, choreColor: this.choreColor, choreKind: this.choreKind, choreMastery: this.choreMastery,
       choreDay: this.choreDay, choreEveryDay: this.choreEveryDay, choreStart: this.choreStart, choreEnd: this.choreEnd,
       addChore: this.addChore, askDelChore: this.askDelChore, delChore: this.delChore,
-      choreSumNote: 'Due today: ' + dueList.length + ' of ' + s.settings.chores.length + ' · worth ' + this.fmt(choreSum) + ' of game time' + (choreCash > 0 ? ' and ' + this.money(choreCash) : '') + ' on top of the ' + this.fmt(base) + ' base.',
+      choreSumNote: 'Due today: ' + dueList.length + ' of ' + s.settings.chores.length + (reqDue.length ? ' · ' + reqDue.length + ' required before game time' : '') + ' · worth ' + this.fmt(choreSum) + ' of game time' + (choreCash > 0 ? ' and ' + this.money(choreCash) : '') + ' on top of the ' + this.fmt(base) + ' base.',
       coopBonusLbl: s.settings.coopBonus ? this.short(s.settings.coopBonus) : 'none',
       clearToday: this.clearToday,
       syncLabel: SYNC_LABEL[s.sync.status] || 'Not synced yet',
